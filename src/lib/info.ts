@@ -217,7 +217,7 @@ const links = [
 ];
 
 export const info = {
-    cvLink: "/resume.pdf",
+    cvLink: "/Anuj%20Dhillon%20Resume.pdf",
     email: "anuj.dhillon.14@gmail.com",
     phoneNumber: "+918569919298",
     links,

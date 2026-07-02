@@ -5,7 +5,7 @@
     "type": "module",
     "scripts": {
         "dev": "vite dev",
-        "resume": "cd resume && tectonic PlushCV.tex && mv PlushCV.pdf ../static/resume.pdf",
+        "resume": "cd resume && tectonic PlushCV.tex && mv PlushCV.pdf \"../static/Anuj Dhillon Resume.pdf\"",
         "prebuild": "npm run resume",
         "build": "vite build",
         "preview": "vite preview",
