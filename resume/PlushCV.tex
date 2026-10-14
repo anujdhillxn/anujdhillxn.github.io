@@ -169,13 +169,14 @@
 
 \section{Projects}
 
-\runsubsection{\href{https://github.com/anujdhillxn/voice-ai}{Saambha - Desktop Assistant}}
+\runsubsection{\href{https://github.com/anujdhillxn/saambha}{Saambha - Desktop Assistant}}
 \vspace{\dimexpr\topsep-2pt\relax} % match Experience timeline-to-bullet gap
 \begin{tightemize}
-\item Hands-free \textbf{voice AI} (\textbf{Python}, \textbf{FastAPI}) that controls a Linux desktop from a hotkey, phone, or smartwatch over HTTPS.
-\item Streams speech-to-text (\textbf{faster-whisper}) into an agentic \textbf{Claude} loop with shell tool-use, replying with \textbf{Piper} TTS.
-\item \textbf{Self-improving}: writes and edits its own prompt files to learn new skills across persistent multi-turn sessions.
-\item \textbf{Local-first}: can run fully on-device, including a local LLM, for complete privacy.
+\item Hands-free \textbf{voice AI agent} (\textbf{Python}, \textbf{FastAPI}) controlling a Linux desktop from a hotkey, a \textbf{Tauri} (\textbf{Rust}) overlay, or \textbf{Kotlin} phone and \textbf{Wear OS} apps.
+\item Speech-to-text (\textbf{faster-whisper}) feeds an agent harness (\textbf{Claude Code} or \textbf{pi}) with shell tool-use, replying via \textbf{Piper} TTS.
+\item \textbf{Self-improving}: writes its own \textbf{skills} and commits them to git, across persistent multi-turn sessions.
+\item \textbf{Local-first}: runs fully on-device on a local LLM (\textbf{Ollama}), unloading it while games run; benchmarks keep idle cost near zero.
+\item Phone and watch double as a \textbf{touchpad} for the desktop's mouse.
 \end{tightemize}
 \sectionsep
 \runsubsection{\href{https://github.com/anujdhillxn/lucive}{Lucive - Digital Detox}}
