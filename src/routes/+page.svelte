@@ -10,7 +10,8 @@
     import LandingPageSection from "../components/sections/LandingPageSection.svelte";
     import CustomCursor from "../components/cursor/CustomCursor.svelte";
     import CursorTooltip from "../components/cursor/CursorTooltip.svelte";
-	import { createIonosphere } from "ions-ts";
+    import { createIonosphere, type Ionosphere } from "ions-rs";
+    import { untrack } from "svelte";
     import { cursorCharge } from "$lib/cursorCharge";
     // import ThemeSwitcher from "../components/ThemeSwitcher.svelte";
 
@@ -162,32 +163,35 @@
         };
     })
 
-        let ionosphere: any;
-	    // Create ionosphere once
+    let ionosphere: Ionosphere | undefined = $state();
+    // Made once; the cursor's charge changes it in place below.
     $effect(() => {
-        // Get the computed background color from the body element
-        // This will properly resolve light-dark() based on the current color scheme
-        const backgroundColor = getComputedStyle(document.body).backgroundColor;
-
+        // The body's colour as the browser resolves it (light-dark() included), as rgb().
+        const background = getComputedStyle(document.body).backgroundColor;
         const isMobile = window.innerWidth <= 768;
+        let gone = false;
 
-        ionosphere = createIonosphere('ionsCanvas', {
-            repaint: backgroundColor,
-            trailMaxLength: isMobile ? 5 : 30,
-            connectionMaxDistanceLimit: isMobile ? 50 : 200,
-            cursorCharge: $cursorCharge,
-            cursorImpenetrableRadius: 20,
-
+        createIonosphere('ionsCanvas', {
+            background,
+            trailLength: isMobile ? 5 : 30,
+            connectionReach: isMobile ? 50 : 200,
+            cursorCharge: untrack(() => $cursorCharge),
+            cursorRadius: 20,
+        }).then((ions) => {
+            if (gone) return ions.destroy();
+            ionosphere = ions;
+            ions.start();
         });
-        ionosphere.start();
 
-        return () => ionosphere.destroy()
+        return () => {
+            gone = true;
+            ionosphere?.destroy();
+            ionosphere = undefined;
+        };
     });
 
     $effect(() => {
-        if (ionosphere) {
-            ionosphere.updateConfig({ cursorCharge: $cursorCharge });
-        }
+        ionosphere?.updateConfig({ cursorCharge: $cursorCharge });
     });
 
 </script>

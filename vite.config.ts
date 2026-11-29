@@ -3,9 +3,8 @@ import { defineConfig } from 'vite';
 
 export default defineConfig({
 	plugins: [sveltekit()],
-	ssr: {
-		// ions-ts ships ESM in a .js file without "type":"module", so Node's
-		// CJS loader chokes on `export` during SSR. Let Vite transform it instead.
-		noExternal: ['ions-ts']
+	optimizeDeps: {
+		// ions-rs loads its .wasm from beside its own module, which pre-bundling would move away from it.
+		exclude: ['ions-rs']
 	}
 });

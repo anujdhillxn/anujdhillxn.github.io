@@ -36,19 +36,19 @@ export type Experience = {
 const projects: Project[] = [
     {
         id: "ions",
-        skills: "Typescript",
+        skills: "Rust,WebAssembly,WebGPU",
         links: [
             {
-                url: "https://github.com/anujdhillxn/ions-ts",
+                url: "https://github.com/anujdhillxn/ions-rs",
                 icon: IconGithub,
             },
             {
-                url: "https://www.npmjs.com/package/ions-ts",
+                url: "https://www.npmjs.com/package/ions-rs",
                 icon: IconLink,
             },
         ],
-        title: "Ions.ts",
-        description: "Lightweight canvas animation library - the background you're seeing right now",
+        title: "Ions.rs",
+        description: "Charged-particle animation in Rust, drawn on the GPU - the background you're seeing right now, and my lock screen",
     },
     {
         id: "lucive",

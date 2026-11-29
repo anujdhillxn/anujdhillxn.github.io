@@ -26,6 +26,6 @@
         "vite": "^6.2.5"
     },
     "dependencies": {
-        "ions-ts": "^1.2.1"
+        "ions-rs": "^0.1.0"
     }
 }
