@@ -1,138 +1,111 @@
 <script lang="ts">
-	import { visitedSections, markSectionVisited } from "$lib/visitedSections";
-	import LetterText from "../ui/LetterText.svelte";
-	const { showNavigationButtons } = $props();
-	const SECTION_INDEX = 0;
+	import { info } from '$lib/info';
+	import LetterText from '../ui/LetterText.svelte';
 
-	let line1Visible = $state(false);
-	let line2Visible = $state(false);
-	let line3Visible = $state(false);
-
-	$effect(() => {
-
-		// Check if section has been visited
-		if ($visitedSections.has(SECTION_INDEX)) {
-			// Show everything immediately
-			line1Visible = true;
-			line2Visible = true;
-			line3Visible = true;
-			showNavigationButtons();
-			return;
-		}
-
-		// Fade in animations one by one
-		setTimeout(() => {
-			line1Visible = true;
-			setTimeout(() => {
-				line2Visible = true;
-				setTimeout(() => {
-					line3Visible = true;
-					setTimeout(() => {
-						showNavigationButtons();
-						markSectionVisited(SECTION_INDEX);
-					}, 600);
-				}, 1200);
-			}, 400);
-		}, 500);
-	});
-
+	const { onstart } = $props<{ onstart: () => void }>();
 </script>
 
 <div class="landing">
-	<div>
-		<p class:visible={line1Visible}>Hi, I am</p>
-		<h1 class:visible={line2Visible}>
-			<LetterText text="Anuj" animate={line2Visible} charge={-1} />
-			<span class="space"> </span>
-			<LetterText text="Dhillon" animate={line2Visible} charge={-1} />
-		</h1>
-	</div>
-	<div class="info">
-		{#if line3Visible}
-			<p>
-				Scroll to explore my work
-			</p>
-		{/if}
+	<p class="hello reveal">Hi, I am</p>
+	<h1>
+		<span class="first"><LetterText text="Anuj" charge={-1} delay={0.2} /></span>
+		<span class="last"><LetterText text="Dhillon" charge={1} delay={0.4} /></span>
+	</h1>
+	<div class="foot reveal" style:--i={14}>
+		<p>Full-stack software engineer at {info.experiences[0].employer}</p>
+		<button onclick={onstart}>
+			Scroll to explore my work
+			<i aria-hidden="true"></i>
+		</button>
 	</div>
 </div>
 
 <style>
-	.landing {
-		text-align: center;
-		height: 100%;
-		display: flex;
-		flex-direction: column;
-		justify-content: space-around;
-	}
-
-	.landing > div > p {
-		font-size: 1.2rem;
+	.hello {
+		margin: 0 0 1rem;
+		font-size: clamp(1.1rem, 2vw, 1.5rem);
 		color: var(--text2);
-		margin: 0;
-		opacity: 0;
-		transform: translateY(20px);
-		transition:
-			opacity 0.6s ease-out,
-			transform 0.6s ease-out;
-	}
-
-	.landing > div > p {
-		margin-bottom: 0.5rem;
-	}
-
-	.info {
-		display: flex;
-		flex-direction: column;
-		gap: 1rem;
-		min-height: 60px;
-	}
-
-	.info > p {
-		font-size: 1.2rem;
-		color: var(--text2);
-		margin: 0;
-		animation: fadeInUp 0.6s ease forwards;
-	}
-
-	@keyframes fadeInUp {
-		from {
-			opacity: 0;
-			transform: translateY(20px);
-		}
-		to {
-			opacity: 1;
-			transform: translateY(0);
-		}
-	}
-
-	.landing > div > p.visible {
-		opacity: 1;
-		transform: translateY(0);
 	}
 
 	h1 {
-		text-transform: uppercase;
-		font-size: clamp(4rem, 15vw, 12rem);
-		color: var(--negative2);
 		margin: 0;
-		font-weight: 700;
-		letter-spacing: -0.02em;
-		opacity: 0;
-		transition: opacity 0.6s ease-out;
+		font-size: clamp(4rem, min(17.5vw, 27vh), 17rem);
+		font-weight: 800;
+		line-height: 0.92;
+		letter-spacing: -0.06em;
+		text-transform: uppercase;
+		--fill: 100%;
 	}
 
-	h1.visible {
-		opacity: 1;
+	.first,
+	.last {
+		display: block;
 	}
 
-	@keyframes letterFadeIn {
+	.last {
+		text-align: right;
+	}
+
+	.foot {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 1.5rem;
+		margin-top: 2.5rem;
+	}
+
+	.foot p {
+		margin: 0;
+		font-size: clamp(1rem, 1.6vw, 1.25rem);
+		color: var(--text2);
+	}
+
+	button {
+		display: flex;
+		align-items: center;
+		gap: 1rem;
+		padding: 0.5rem 0;
+		border: 0;
+		background: none;
+		color: var(--text2);
+		font: 500 1rem/1.4 'Sora', sans-serif;
+		text-align: left;
+	}
+
+	i {
+		position: relative;
+		flex: none;
+		width: 2px;
+		height: 52px;
+		overflow: hidden;
+		background: var(--line);
+	}
+
+	i::after {
+		content: '';
+		position: absolute;
+		inset: 0;
+		background: linear-gradient(transparent, var(--cursor));
+		animation: fall 1.8s var(--ease) infinite;
+	}
+
+	@keyframes fall {
+		from {
+			transform: translateY(-100%);
+		}
 		to {
-			opacity: 1;
+			transform: translateY(100%);
 		}
 	}
 
-	h1 .space {
-		display: inline-block;
-		width: 0.3em;
+	@media (max-width: 768px) {
+		.last {
+			text-align: left;
+		}
+
+		.foot {
+			flex-direction: column;
+			align-items: flex-start;
+		}
 	}
 </style>

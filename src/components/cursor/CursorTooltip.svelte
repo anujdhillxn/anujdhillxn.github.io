@@ -1,85 +1,73 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 
-	let cursorX = $state(0);
-	let cursorY = $state(0);
-	let isVisible = $state(false);
-	let isTouchDevice = $state(false);
+	const SHOWN_MS = 7000;
+	let timer: ReturnType<typeof setTimeout>;
+	let tip: HTMLElement | undefined = $state();
+	let hasMoved = $state(false);
+	let isDone = $state(false);
 
 	onMount(() => {
-		// Detect if device supports touch
-		isTouchDevice = 'ontouchstart' in window || navigator.maxTouchPoints > 0;
-
-		setTimeout(() => {
-			isVisible = true;
-		}, 1000);
-
-		const handleMouseMove = (e: MouseEvent) => {
-			cursorX = e.clientX;
-			cursorY = e.clientY;
+		const handleMove = (e: PointerEvent) => {
+			if (e.pointerType !== 'mouse') return;
+			if (!hasMoved) timer = setTimeout(() => (isDone = true), SHOWN_MS);
+			hasMoved = true;
+			// Kept clear of the right and bottom edges.
+			const x = Math.min(e.clientX, innerWidth - 260);
+			const y = Math.min(e.clientY, innerHeight - 110);
+			if (tip) tip.style.translate = `${x}px ${y}px`;
 		};
+		const handleContextMenu = () => (isDone = true);
 
-		const handleContextMenu = () => {
-			isVisible = false;
-		};
-
-		window.addEventListener('mousemove', handleMouseMove);
+		window.addEventListener('pointermove', handleMove);
 		document.addEventListener('contextmenu', handleContextMenu);
-
 		return () => {
-			window.removeEventListener('mousemove', handleMouseMove);
+			clearTimeout(timer);
+			window.removeEventListener('pointermove', handleMove);
 			document.removeEventListener('contextmenu', handleContextMenu);
 		};
 	});
 </script>
 
-{#if isVisible}
-	<div
-		class="cursor-tooltip"
-		style="left: {cursorX}px; top: {cursorY}px;"
-	>
-		<p>{isTouchDevice ? 'Tap and hold to switch charge' : 'Right-click to switch charge'}</p>
-		<p class="charge-info">
-			Move close to colored elements, opposites attract
-		</p>
+{#if !isDone}
+	<div class="tip" class:shown={hasMoved} bind:this={tip}>
+		<strong>Right-click to switch charge</strong>
+		Opposites attract, likes repel
 	</div>
 {/if}
 
 <style>
-	.cursor-tooltip {
+	.tip {
 		position: fixed;
-		pointer-events: none;
+		top: 0;
+		left: 0;
+		margin: 26px;
+		padding: 0.7rem 1rem;
 		z-index: 9999;
-		transform: translate(20px, 20px);
-		background-color: var(--background2);
-		padding: 0.75rem 1rem;
-		border-radius: 8px;
-		border: 1px solid var(--text3);
-		font-size: 0.85rem;
-		max-width: 200px;
+		pointer-events: none;
+		font-size: 0.8rem;
+		line-height: 1.5;
+		color: var(--text3);
+		background: var(--background1);
+		border: 1px solid var(--line);
+		border-radius: 10px;
 		opacity: 0;
-		animation: tooltipFadeIn 0.5s ease 1s forwards;
+		transition: opacity 0.5s 1.4s;
 	}
 
-	@keyframes tooltipFadeIn {
-		from {
-			opacity: 0;
-			transform: translate(20px, 30px);
+	.tip.shown {
+		opacity: 1;
+	}
+
+	strong {
+		display: block;
+		font-weight: 500;
+		color: var(--text1);
+	}
+
+	@media (pointer: coarse) {
+		.tip {
+			display: none;
 		}
-		to {
-			opacity: 0.7;
-			transform: translate(20px, 20px);
-		}
-	}
-
-	.cursor-tooltip p {
-		margin: 0;
-		font-size: 0.85rem;
-		line-height: 1.4;
-	}
-
-	.charge-info {
-		margin-top: 0.25rem;
-		color: var(--text2);
 	}
 </style>

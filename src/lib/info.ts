@@ -62,11 +62,11 @@ const projects: Project[] = [
         ],
         title: "Ions.rs",
         description:
-            "Charged particles that attract, repel and trail, simulated in Rust and drawn on the GPU: the background you're seeing right now, and my lock screen.",
+            "Charged particles that attract, repel and trail, simulated in Rust and drawn on the GPU: a background for web pages, and my lock screen.",
     },
     {
         id: "lucive",
-        skills: "Typescript,React Native,Java,Python,Django,PostgreSQL",
+        skills: "TypeScript,React Native,Java,Python,Django,PostgreSQL",
         links: [
             {
                 url: "https://github.com/anujdhillxn/lucive",
@@ -83,7 +83,7 @@ const projects: Project[] = [
     },
     {
         id: "agnocpeed",
-        skills: "Javascript,ReactJS,NodeJS,ElectronJS,Web Scraping",
+        skills: "JavaScript,React,Node.js,Electron,Web Scraping",
         links: [
             {
                 url: "https://github.com/anujdhillxn/agnocpeed",
@@ -100,7 +100,7 @@ const projects: Project[] = [
     },
     {
         id: "igbot",
-        skills: "Javascript,Typescript,NodeJS,ExpressJS,Web Scraping,MongoDB",
+        skills: "JavaScript,TypeScript,Node.js,Express,Web Scraping,MongoDB",
         links: [
             {
                 url: "https://github.com/anujdhillxn/igbot",
@@ -129,7 +129,7 @@ const experiences: Experience[] = [
         id: "anz",
         employer: "ANZ Bank",
         role: "Fullstack Developer - Front Office Quant Tech",
-        skills: "Java,Spring,Git,ReactJS,Javascript,Typescript,C++,MS SQL Server",
+        skills: "Java,Spring,Git,React,JavaScript,TypeScript,C++,MS SQL Server",
         type: "Full-time",
         startMonth: "June 2022",
         endMonth: "June 2025",

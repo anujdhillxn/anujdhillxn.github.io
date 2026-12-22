@@ -1,219 +1,171 @@
 <script lang="ts">
     import { info } from "$lib/info";
+    import ChargeWrapper from "../cursor/ChargeWrapper.svelte";
     import CustomRenderer from "../CustomRenderer.svelte";
+    import Card from "../ui/Card.svelte";
+    import Emblem from "../ui/Emblem.svelte";
 
-    let expandedProjectId = $state<string | null>(null);
+    let selected = $state(info.projects[0]);
 
-    const toggleProject = (projectId: string) => {
-        expandedProjectId = expandedProjectId === projectId ? null : projectId;
+    const linkName = (url: string) => {
+        if (url.includes("github.com")) return "GitHub";
+        if (url.includes("npmjs.com")) return "npm";
+        if (url.includes("codeforces.com")) return "Codeforces";
+        return "Website";
     };
-
-    // Each collapsed header is about 70px; an open project needs room for its description and links.
-    const accordionHeaderHeight = 70;
-    const totalHeight = Math.max(info.projects.length * accordionHeaderHeight, 360);
-
-    // Calculate animation delay based on distance from clicked item
-    const getAnimationDelay = (projectId: string) => {
-        if (expandedProjectId === null) return 0;
-        const expandedIndex = info.projects.findIndex(p => p.id === expandedProjectId);
-        const currentIndex = info.projects.findIndex(p => p.id === projectId);
-        const distance = Math.abs(expandedIndex - currentIndex) - 1;
-        return distance * 0.1; // 0.1s delay per item distance
-    };
-
 </script>
 
-<div id="projects" class="ProjectsPage">
-    <div class="accordion" style="height: {totalHeight}px;">
-        {#each info.projects as project}
-            <div
-                class="accordion-item"
-                class:expanded={expandedProjectId === project.id}
-                class:hidden={expandedProjectId !== null && expandedProjectId !== project.id}
-                style="transition-delay: {getAnimationDelay(project.id)}s;"
-            >
-                <button
-                    class="accordion-header"
-                    onclick={(e) => {
-                        e.stopPropagation();
-                        toggleProject(project.id)
-                    }}
-                    aria-expanded={expandedProjectId === project.id}
-                >
-                    <h3>{project.title}</h3>
-                    <span
-                        class="arrow"
-                        class:rotated={expandedProjectId === project.id}
-                        class:hidden-arrow={expandedProjectId !== null && expandedProjectId !== project.id}
-                    >▼</span>
-                </button>
-
-                {#if expandedProjectId === project.id}
-                    {@const currentIndex = info.projects.findIndex(p => p.id === project.id)}
-                    <div class="accordion-content" style="animation-delay: {currentIndex * 0.1}s;">
-                        <p class="description">{project.description}</p>
-                        <div class="links">
-                            {#each project.links as link}
-                                <a href={link.url} target="_blank" rel="noreferrer" class="icon-link">
-                                    <CustomRenderer htmlString={link.icon} />
-                                </a>
-                            {/each}
-                        </div>
-                    </div>
-                {/if}
+<div class="projects">
+    <div class="names" role="group" aria-label="Projects">
+        {#each info.projects as project, i}
+            <div class="reveal" style:--i={2 + i}>
+                <ChargeWrapper charge={i % 2 ? 1 : -1}>
+                    <button
+                        aria-pressed={selected.id === project.id}
+                        onclick={() => (selected = project)}
+                        onpointerenter={(e) => e.pointerType === "mouse" && (selected = project)}
+                    >
+                        {project.title}
+                    </button>
+                </ChargeWrapper>
             </div>
         {/each}
+    </div>
+    <div class="reveal" style:--i={4}>
+        <Card>
+            {#key selected.id}
+                <div class="detail">
+                    <div class="emblem"><Emblem id={selected.id} /></div>
+                    <p>{selected.description}</p>
+                    <ul>
+                        {#each selected.skills.split(",") as skill}
+                            <li>{skill.trim()}</li>
+                        {/each}
+                    </ul>
+                    <div class="links">
+                        {#each selected.links as link}
+                            <a href={link.url} target="_blank" rel="noreferrer">
+                                <CustomRenderer htmlString={link.icon} />
+                                {linkName(link.url)}
+                            </a>
+                        {/each}
+                    </div>
+                </div>
+            {/key}
+        </Card>
     </div>
 </div>
 
 <style>
-    .ProjectsPage {
-        display: flex;
-        flex-direction: column;
-    }
-
-    .accordion {
-        display: flex;
-        flex-direction: column;
-        width: 100%;
-        height: 100%;
-    }
-
-    .accordion-item {
-        background: var(--background1);
-        border-bottom:  1px solid color-mix(in srgb, var(--text1) 20%, transparent);
-        max-height: 70px;
-        opacity: 1;
-        overflow: hidden;
-        transform: translateX(0);
-        transition: max-height 0.4s ease, opacity 0.4s ease, transform 0.4s ease;
-    }
-
-    .accordion-item.hidden {
-        max-height: 0;
-        opacity: 0;
-        transform: translateX(-10%);
-        border-bottom: none;
-    }
-
-    .accordion-item:hover:not(.expanded):not(.hidden) {
-        background: var(--background2);
-    }
-
-    .accordion-item:hover:not(.expanded):not(.hidden) .accordion-header h3 {
-        color: var(--text1);
-        transform: translateX(8px);
-    }
-
-    .accordion-item.expanded {
-        background: var(--background2);
-        flex: 1;
-        background-color: var(--background2);
-        border: 1px solid color-mix(in srgb, var(--text1) 20%, transparent);
-        border-radius: 8px;
-        max-height: none;
-    }
-
-    .accordion-header {
-        width: 100%;
-        display: flex;
+    .projects {
+        display: grid;
+        grid-template-columns: 1fr 1.15fr;
+        gap: clamp(1.5rem, 5vw, 4rem);
         align-items: center;
-        justify-content: space-between;
-        padding: 1.25rem 1.75rem;
-        background: transparent;
-        border: none;
-        cursor: pointer;
+    }
+
+    .names button {
+        padding: 0.5rem 0;
+        border: 0;
+        background: none;
+        font: 600 clamp(1.6rem, 3.3vw, 2.75rem) / 1.15 "Sora", sans-serif;
+        letter-spacing: -0.035em;
         text-align: left;
-        font-family: inherit;
-    }
-
-    .accordion-header h3 {
-        margin: 0;
-        font-weight: 600;
-        color: var(--text2);
-        font-size: 1.1rem;
-        transition: color 0.3s ease, transform 0.3s ease;
-    }
-
-    .arrow {
         color: var(--text3);
-        font-size: 0.75rem;
-        flex-shrink: 0;
-        margin-left: 1rem;
-        transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-        opacity: 0.7;
-        font-weight: 300;
+        transition:
+            color 0.3s,
+            translate 0.5s var(--ease);
     }
 
-    .accordion-item:hover .arrow {
-        opacity: 1;
+    .names button[aria-pressed="true"] {
+        color: var(--tint);
+        translate: 18px 0;
+        text-shadow: 0 0 34px color-mix(in srgb, var(--tint) 55%, transparent);
     }
 
-    .arrow.rotated {
-        transform: rotate(180deg);
+    .detail {
+        display: flex;
+        flex-direction: column;
+        gap: 1.1rem;
+        min-height: 440px;
+        animation: swap 0.6s var(--ease);
     }
 
-    .arrow.hidden-arrow {
-        transform: rotate(90deg);
-    }
-
-    .accordion-content {
-        padding: 0 1.75rem 1.75rem 1.75rem;
-        animation: fadeSlideIn 0.8s cubic-bezier(0.4, 0, 0.2, 1);
-        animation-fill-mode: both;
-    }
-
-    @keyframes fadeSlideIn {
+    @keyframes swap {
         from {
             opacity: 0;
-            transform: translateY(30px) scale(0.95);
-        }
-        to {
-            opacity: 1;
-            transform: translateY(0) scale(1);
+            transform: translateY(16px);
         }
     }
 
-    .description {
-        margin: 0 0 1.25rem 0;
-        color: var(--text3);
-        line-height: 1.7;
-        font-size: 1rem;
-        padding: 1rem;
-        border-radius: 0.5rem;
+    .emblem {
+        height: 210px;
+    }
+
+    p {
+        margin: 0;
+        color: var(--text2);
+    }
+
+    ul {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.4rem;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    li {
+        padding: 0.2rem 0.7rem;
+        border: 1px solid var(--line);
+        border-radius: 99px;
+        font-size: 0.8rem;
+        color: var(--text2);
     }
 
     .links {
         display: flex;
-        gap: 1rem;
+        gap: 1.75rem;
+        margin-top: auto;
+    }
+
+    .links a {
+        display: flex;
         align-items: center;
-        padding: 0.5rem 0;
+        gap: 0.6rem;
+        padding: 0.4rem 0;
+        font-weight: 500;
+        color: var(--text1);
+        text-decoration: none;
+        transition: color 0.3s;
     }
 
-    .icon-link {
-        display: inline-flex;
-        padding: 0.5rem;
-        border-radius: 0.5rem;
-        opacity: 0.9;
-        transition: all 0.3s ease;
+    .links a:hover {
+        color: var(--cursor);
     }
 
-    .icon-link :global(svg.icon) {
-        width: 1.5rem !important;
-        height: 1.5rem !important;
+    .links :global(svg) {
+        width: 1.4rem;
+        height: 1.4rem;
+        fill: currentColor;
     }
 
-    @media screen and (max-width: 768px) {
-        .accordion-header {
-            padding: 1rem 1.25rem;
+    @media (max-width: 768px) {
+        .projects {
+            grid-template-columns: 1fr;
         }
 
-        .accordion-header h3 {
-            font-size: 1.1rem;
+        .names button {
+            padding: 0.25rem 0;
         }
 
-        .accordion-content {
-            padding: 0 1.25rem 1.25rem 1.25rem;
+        .emblem {
+            height: 160px;
+        }
+
+        .detail {
+            min-height: 0;
         }
     }
 </style>

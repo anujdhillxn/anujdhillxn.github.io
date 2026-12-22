@@ -6,26 +6,23 @@
     import ProjectsSection from "../components/sections/ProjectsSection.svelte";
     import SkillsSection from "../components/sections/SkillsSection.svelte";
     import Section from "../components/ui/Section.svelte";
-    import Navbar from "../components/Navbar.svelte";
+    import SectionRail from "../components/SectionRail.svelte";
+    import ThemeSwitch from "../components/ThemeSwitch.svelte";
+    import FieldLines from "../components/FieldLines.svelte";
     import LandingPageSection from "../components/sections/LandingPageSection.svelte";
     import CustomCursor from "../components/cursor/CustomCursor.svelte";
+    import ChargeSwitch from "../components/cursor/ChargeSwitch.svelte";
     import CursorTooltip from "../components/cursor/CursorTooltip.svelte";
-    import { createIonosphere, type Ionosphere } from "ions-rs";
-    import { untrack } from "svelte";
-    import { cursorCharge } from "$lib/cursorCharge";
-    // import ThemeSwitcher from "../components/ThemeSwitcher.svelte";
 
     let apiCallStatus = $state(LOADING);
     let commentList: Comment[] = $state([]);
     let currentSection = $state(0);
     let isNavigating = $state(false);
-    let showNavigation = $state(false);
+    let direction = $state(1);
     let scrollAccumulator = 0;
     let scrollTimeout: ReturnType<typeof setTimeout> | null = null;
 
-    function showNavigationButtons() {
-        showNavigation = true;
-    }
+    const sectionNames = ["Home", "About", "Skills", "Experience", "Projects", "Contact"];
 
     const fetchData = async () => {
         try {
@@ -40,21 +37,28 @@
         }
     };
 
-    const goDown = () => {
-        if (isNavigating || currentSection >= 5) return;
+    const goTo = (index: number) => {
+        if (isNavigating || index === currentSection || !sectionNames[index]) return;
         isNavigating = true;
-        currentSection++;
-        setTimeout(() => { isNavigating = false; }, 500);
+        direction = Math.sign(index - currentSection);
+        currentSection = index;
+        setTimeout(() => { isNavigating = false; }, 600);
     };
+    const goDown = () => goTo(currentSection + 1);
+    const goUp = () => goTo(currentSection - 1);
 
-    const goUp = () => {
-        if (isNavigating || currentSection <= 0) return;
-        isNavigating = true;
-        currentSection--;
-        setTimeout(() => { isNavigating = false; }, 500);
+    /** Whether something under the target can still scroll that way, so it should before the section changes. */
+    const canScroll = (target: EventTarget | null, down: boolean) => {
+        for (let el = target as Element | null; el; el = el.parentElement) {
+            const room = el.scrollHeight - el.clientHeight;
+            if (room <= 1 || !/auto|scroll/.test(getComputedStyle(el).overflowY)) continue;
+            if (down ? el.scrollTop < room - 1 : el.scrollTop > 1) return true;
+        }
+        return false;
     };
 
     const handleWheel = (e: WheelEvent) => {
+        if (canScroll(e.target, e.deltaY > 0)) return;
         e.preventDefault();
         if (isNavigating) return;
 
@@ -92,25 +96,36 @@
     const handleKey = (e: KeyboardEvent) => {
         const target = e.target as HTMLElement;
         if (target.closest("input, textarea, [contenteditable]")) return;
-        if (["ArrowDown", "PageDown"].includes(e.key)) {
-            e.preventDefault();
+        const down = ["ArrowDown", "PageDown"].includes(e.key);
+        if (!down && !["ArrowUp", "PageUp"].includes(e.key)) return;
+        const section = document.querySelector(".content section");
+        e.preventDefault();
+        if (canScroll(section, down)) {
+            section?.scrollBy({ top: (down ? 1 : -1) * innerHeight * 0.6, behavior: "smooth" });
+        } else if (down) {
             goDown();
-        } else if (["ArrowUp", "PageUp"].includes(e.key)) {
-            e.preventDefault();
+        } else {
             goUp();
         }
     };
 
     let touchStartY = 0;
     let swipeDistance = 0;
+    let isScrolling = false;
 
     const handleTouchStart = (e: TouchEvent) => {
+        swipeDistance = 0;
+        isScrolling = false;
         touchStartY = e.touches[0].clientY;
     };
 
     const handleTouchMove = (e: TouchEvent) => {
         if (isNavigating) return;
-        swipeDistance = touchStartY - e.touches[0].clientY;
+        const distance = touchStartY - e.touches[0].clientY;
+        // Once a touch scrolls the section, it does only that.
+        isScrolling ||= canScroll(e.target, distance > 0);
+        if (isScrolling) return;
+        swipeDistance = distance;
         const maxPreviewDistance = 30; // Max distance to show preview
 
         // Calculate preview offset (limited to maxPreviewDistance)
@@ -176,37 +191,6 @@
         };
     })
 
-    let ionosphere: Ionosphere | undefined = $state();
-    // Made once; the cursor's charge changes it in place below.
-    $effect(() => {
-        // The body's colour as the browser resolves it (light-dark() included), as rgb().
-        const background = getComputedStyle(document.body).backgroundColor;
-        const isMobile = window.innerWidth <= 768;
-        let gone = false;
-
-        createIonosphere('ionsCanvas', {
-            background,
-            trailLength: isMobile ? 5 : 30,
-            connectionReach: isMobile ? 50 : 200,
-            cursorCharge: untrack(() => $cursorCharge),
-            cursorRadius: 20,
-        }).then((ions) => {
-            if (gone) return ions.destroy();
-            ionosphere = ions;
-            ions.start();
-        });
-
-        return () => {
-            gone = true;
-            ionosphere?.destroy();
-            ionosphere = undefined;
-        };
-    });
-
-    $effect(() => {
-        ionosphere?.updateConfig({ cursorCharge: $cursorCharge });
-    });
-
 </script>
 
 <svelte:head>
@@ -223,69 +207,44 @@
 
 <CustomCursor />
 <CursorTooltip />
-<!-- <div class="navbar-container" style:opacity={showNavigation ? 1 : 0} style:transition="opacity 0.5s ease-out">
-    {#if showNavigation}
-        <Navbar {currentSection} {goUp} {goDown} />
-    {/if}
-</div> -->
+<ChargeSwitch />
+<ThemeSwitch />
+<SectionRail names={sectionNames} current={currentSection} onselect={goTo} />
 <div class="content">
     {#key currentSection}
         {#if currentSection === 0}
-            <Section title="">
-                <LandingPageSection {showNavigationButtons} />
+            <Section title="" {direction}>
+                <LandingPageSection onstart={goDown} />
             </Section>
         {:else if currentSection === 1}
-            <Section title="About">
+            <Section title="About" {direction}>
                 <AboutSection />
             </Section>
         {:else if currentSection === 2}
-            <Section title="Skills">
+            <Section title="Skills" {direction}>
                 <SkillsSection />
             </Section>
         {:else if currentSection === 3}
-            <Section title="Experience">
+            <Section title="Experience" {direction}>
                 <ExperienceSection />
             </Section>
         {:else if currentSection === 4}
-            <Section title="Projects">
+            <Section title="Projects" {direction}>
                 <ProjectsSection />
             </Section>
         {:else if currentSection === 5}
-            <Section title="Contact">
+            <Section title="Contact" {direction}>
                 <ContactSection {commentList} {apiCallStatus} />
             </Section>
         {/if}
     {/key}
 </div>
-<canvas id='ionsCanvas'></canvas>
+<FieldLines section={currentSection} />
+
 <style>
-    #ionsCanvas {
-        position: fixed;
-        top: 0;
-        left: 0;
-        width: 100%;
-        height: 100%;
-        z-index: -1;
-    }
-    .navbar-container {
-        height: 10vh;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        padding: 0 1rem;
-    }
-
-    @media screen and (max-width: 768px) {
-        .navbar-container {
-            padding: 0;
-        }
-    }
-
     .content {
         height: 100vh;
+        height: 100dvh;
         overflow: hidden;
-    }
-    :global(p, li) {
-        color: var(--text3);
     }
 </style>

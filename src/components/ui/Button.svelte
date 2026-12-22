@@ -1,16 +1,18 @@
 <script lang="ts">
+    import type { Snippet } from "svelte";
+
     const { href, onclick, target, children } = $props<{
         href?: string;
         onclick?: () => void;
         target?: string;
-        children: any;
+        children: Snippet;
     }>();
 </script>
 
 {#if href}
-    <button class="btn">
-        <a {href} {target} rel={target === "_blank" ? "noopener noreferrer" : undefined}>{@render children()}</a>
-    </button>
+    <a class="btn" {href} {target} rel={target === "_blank" ? "noopener noreferrer" : undefined}>
+        {@render children()}
+    </a>
 {:else}
     <button class="btn" {onclick}>
         {@render children()}
@@ -19,49 +21,36 @@
 
 <style>
     .btn {
-        padding: 0.75rem 1.5rem;
-        background-color: var(--negative2);
-        outline: none;
-        border: none;
-        font-family: inherit;
-        font-size: 0.875rem;
-        color: var(--text1);
-        text-transform: uppercase;
-        cursor: pointer;
         position: relative;
-        transition: all 0.8s ease-in-out;
-        margin-top: 1.5rem;
-        width: fit-content;
-        align-self: flex-start;
+        display: inline-block;
+        overflow: hidden;
+        isolation: isolate;
+        padding: 0.95rem 1.9rem;
+        border: 0;
+        border-radius: 99px;
+        background: var(--negative2);
+        color: var(--background1);
+        font: 600 0.95rem/1.2 "Sora", sans-serif;
+        text-decoration: none;
+        box-shadow: 0 8px 32px -8px var(--negative2);
+        transition: box-shadow 0.5s var(--ease);
     }
 
-    .btn::after {
-        position: absolute;
+    .btn::before {
         content: "";
-        width: 0;
-        height: 0.3rem;
-        left: 0;
-        bottom: 0;
-        background-color: var(--negative2);
-        transition: all 0.4s ease-in-out;
-    }
-
-    .btn:hover::after {
-        width: 100%;
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        background: var(--positive2);
+        clip-path: circle(0% at 0% 100%);
+        transition: clip-path 0.7s var(--ease);
     }
 
     .btn:hover {
-        background-color: var(--background2);
-        color: var(--text2);
+        box-shadow: 0 8px 40px -6px var(--positive2);
     }
 
-    .btn:focus-visible {
-        outline: 2px solid var(--negative1);
-        outline-offset: 4px;
-    }
-
-    .btn a {
-        text-decoration: none;
-        color: var(--text1);
+    .btn:hover::before {
+        clip-path: circle(150% at 0% 100%);
     }
 </style>

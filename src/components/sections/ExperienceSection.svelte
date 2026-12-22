@@ -1,106 +1,186 @@
 <script lang="ts">
-    import { info, type Experience } from "$lib/info";
-    import CustomRenderer from "../CustomRenderer.svelte";
+    import { info } from "$lib/info";
     import { IconLinkedin } from "$lib/icons";
     import Card from "../ui/Card.svelte";
     import ChargeWrapper from "../cursor/ChargeWrapper.svelte";
 </script>
 
-{#snippet experience(item: Experience)}
-    <Card>
-        <div class="card-header">
-            <div class="company-info">
-                <ChargeWrapper charge={-1} enableRotation={true}>
-                    <h3 class="company">{item.employer}</h3>
-                </ChargeWrapper>
-                {#if item.linkedinUrl}
-                    <a href={item.linkedinUrl} target="_blank" rel="noreferrer" class="linkedin-link">
-                        {@html IconLinkedin}
-                    </a>
-                {/if}
-            </div>
-            <span class="duration">{`${item.startMonth} - ${item.endMonth}`}</span>
-        </div>
-        <h4 class="role">{item.role}</h4>
-        <p class="description">{item.description}</p>
-    </Card>
-{/snippet}
-
-<div id="experience" class="ExperiencePage">
-    <div class="experience-container">
-        {#each info.experiences as item}
-            {@render experience(item)}
-        {/each}
-    </div>
-</div>
+<ol>
+    {#each info.experiences as item, i}
+        <li class="reveal" style:--i={2 + i * 3} data-charge={i % 2 ? 1 : -1}>
+            <Card>
+                <div class="top">
+                    <ChargeWrapper charge={i % 2 ? 1 : -1} enableRotation={true}>
+                        <h2>{item.employer}</h2>
+                    </ChargeWrapper>
+                    <span class="dates">{item.startMonth} – {item.endMonth}</span>
+                </div>
+                <h3>{item.role}</h3>
+                <p>{item.description}</p>
+                <div class="bottom">
+                    <ul>
+                        {#each item.skills.split(",") as skill}
+                            <li>{skill.trim()}</li>
+                        {/each}
+                    </ul>
+                    {#if item.linkedinUrl}
+                        <a href={item.linkedinUrl} target="_blank" rel="noreferrer" aria-label="{item.employer} on LinkedIn">
+                            {@html IconLinkedin}
+                        </a>
+                    {/if}
+                </div>
+            </Card>
+        </li>
+    {/each}
+</ol>
 
 <style>
-    .experience-container {
-        display: flex;
-        flex-direction: column;
-        gap: 2rem;
+    ol {
+        position: relative;
+        display: grid;
+        gap: 1.5rem;
+        margin: 0;
+        padding: 0 0 0 3.5rem;
+        list-style: none;
     }
 
-    .card-header {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        margin-bottom: 0.5rem;
+    /* The beam the jobs hang from, with a pulse running up to the present one. */
+    ol::before,
+    ol::after {
+        content: "";
+        position: absolute;
+        left: 11px;
+        width: 2px;
     }
 
-    @media screen and (max-width: 768px) {
-        .card-header {
-            flex-direction: column;
-            align-items: flex-start;
-            gap: 0.25rem;
+    ol::before {
+        inset-block: 0;
+        background: linear-gradient(var(--negative2), var(--positive2));
+        opacity: 0.6;
+    }
+
+    ol::after {
+        height: 70px;
+        top: 0;
+        background: linear-gradient(var(--text1), transparent);
+        animation: climb 3.2s ease-in infinite;
+    }
+
+    @keyframes climb {
+        from {
+            top: calc(100% - 70px);
+            opacity: 0;
+        }
+        30% {
+            opacity: 1;
+        }
+        to {
+            top: 0;
+            opacity: 0;
         }
     }
 
-    .company-info {
-        display: flex;
-        align-items: center;
-        gap: 0.75rem;
+    ol > li {
+        --tint: var(--negative2);
+        position: relative;
     }
 
-    .company {
-        font-size: 1.5rem;
+    ol > li[data-charge="1"] {
+        --tint: var(--positive2);
+    }
+
+    ol > li::before {
+        content: "";
+        position: absolute;
+        z-index: 1;
+        left: calc(-3.5rem + 2px);
+        top: 2.4rem;
+        width: 20px;
+        height: 20px;
+        box-sizing: border-box;
+        border: 5px solid var(--background1);
+        border-radius: 50%;
+        background: var(--tint);
+        box-shadow:
+            0 0 0 2px var(--tint),
+            0 0 26px 4px color-mix(in srgb, var(--tint) 60%, transparent);
+    }
+
+    .top,
+    .bottom {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 0.5rem 1.5rem;
+    }
+
+    h2 {
+        margin: 0;
+        font-size: clamp(1.75rem, 3.4vw, 2.75rem);
         font-weight: 700;
-        color: var(--negative2);
-        margin: 0;
+        letter-spacing: -0.035em;
+        color: var(--tint);
+        text-shadow: 0 0 calc(var(--near, 0) * 32px) var(--tint);
     }
 
-    .linkedin-link {
-        display: flex;
-        align-items: center;
-        text-decoration: none;
-        opacity: 0.6;
-        transition: opacity 0.3s ease-in-out;
-    }
-
-    .linkedin-link :global(svg) {
-        width: 1.25rem !important;
-        height: 1.25rem !important;
-    }
-
-    .linkedin-link:hover {
-        opacity: 1;
-    }
-
-    .duration {
-        font-size: 0.9rem;
-        color: var(--text3);
-    }
-
-    .role {
-        font-size: 1.1rem;
-        font-weight: 600;
+    .dates {
         color: var(--text2);
-        margin: 0 0 0.75rem 0;
+        font-variant-numeric: tabular-nums;
     }
 
-    .description {
-        color: var(--text3);
+    h3 {
+        margin: 0.35rem 0 0.6rem;
+        font-size: 1.1rem;
+        font-weight: 500;
+        color: var(--text1);
+    }
+
+    p {
+        margin: 0 0 1.1rem;
+        color: var(--text2);
+    }
+
+    ul {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.4rem;
         margin: 0;
-        line-height: 1.6;
+        padding: 0;
+        list-style: none;
+    }
+
+    ul li {
+        padding: 0.2rem 0.7rem;
+        border: 1px solid var(--line);
+        border-radius: 99px;
+        font-size: 0.8rem;
+        color: var(--text2);
+    }
+
+    a {
+        display: grid;
+        color: var(--text3);
+        transition: color 0.3s;
+    }
+
+    a:hover {
+        color: var(--tint);
+    }
+
+    a :global(svg) {
+        width: 1.6rem;
+        height: 1.6rem;
+        fill: currentColor;
+    }
+
+    @media (max-width: 768px) {
+        ol {
+            padding-left: 2.25rem;
+        }
+
+        ol > li::before {
+            left: calc(-2.25rem + 2px);
+        }
     }
 </style>
