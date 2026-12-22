@@ -4,96 +4,132 @@
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
 		
-		<link href="./internal/immutable/assets/2.2BUiYJpC.css" rel="stylesheet">
-		<link rel="modulepreload" href="./internal/immutable/entry/start._rvNB-ox.js">
-		<link rel="modulepreload" href="./internal/immutable/chunks/aaM6L8Zu.js">
-		<link rel="modulepreload" href="./internal/immutable/chunks/DHcrhtch.js">
-		<link rel="modulepreload" href="./internal/immutable/chunks/DcC53cy0.js">
-		<link rel="modulepreload" href="./internal/immutable/chunks/MUgmWAIL.js">
-		<link rel="modulepreload" href="./internal/immutable/entry/app.BuPP9bvK.js">
+		<link href="./internal/immutable/assets/2.Fia1e3fW.css" rel="stylesheet">
+		<link rel="modulepreload" href="./internal/immutable/entry/start.D7UIopC7.js">
+		<link rel="modulepreload" href="./internal/immutable/chunks/nJ-M3c3o.js">
+		<link rel="modulepreload" href="./internal/immutable/chunks/CiQm8ano.js">
+		<link rel="modulepreload" href="./internal/immutable/chunks/DZ4sJTsG.js">
+		<link rel="modulepreload" href="./internal/immutable/chunks/Be5yRfdK.js">
+		<link rel="modulepreload" href="./internal/immutable/entry/app.J3c5Buyq.js">
 		<link rel="modulepreload" href="./internal/immutable/chunks/Bzak7iHL.js">
-		<link rel="modulepreload" href="./internal/immutable/chunks/CwWU9DMF.js">
-		<link rel="modulepreload" href="./internal/immutable/nodes/0.BuhZPuJh.js">
-		<link rel="modulepreload" href="./internal/immutable/nodes/2.B54d0LOR.js">
-		<link rel="modulepreload" href="./internal/immutable/chunks/CGQtNVTV.js">
-		<link rel="modulepreload" href="./internal/immutable/chunks/Bw7pv7mn.js"><!--[--><meta name="description" content="Full-stack software engineer in Bengaluru, building risk tools and AI agents at Millennium. Projects include Saambha, a voice assistant for the Linux desktop, and Ions.rs."/> <meta property="og:type" content="website"/> <meta property="og:url" content="https://anujdhillxn.in/"/> <meta property="og:title" content="Anuj Dhillon - Software Engineer"/> <meta property="og:description" content="Full-stack software engineer in Bengaluru, building risk tools and AI agents at Millennium."/> <meta name="twitter:card" content="summary"/><!--]--><title>Anuj Dhillon - Software Engineer</title>
+		<link rel="modulepreload" href="./internal/immutable/chunks/CcgbTHT3.js">
+		<link rel="modulepreload" href="./internal/immutable/nodes/0.BwbMZ6bM.js">
+		<link rel="modulepreload" href="./internal/immutable/nodes/2.C7FNAHEv.js">
+		<link rel="modulepreload" href="./internal/immutable/chunks/JUZ1usiV.js">
+		<link rel="modulepreload" href="./internal/immutable/chunks/JzUIKPpS.js"><!--[--><meta name="description" content="Full-stack software engineer in Bengaluru, building risk tools and AI agents at Millennium. Projects include Saambha, a voice assistant for the Linux desktop, and Ions.rs."/> <meta property="og:type" content="website"/> <meta property="og:url" content="https://anujdhillxn.in/"/> <meta property="og:title" content="Anuj Dhillon - Software Engineer"/> <meta property="og:description" content="Full-stack software engineer in Bengaluru, building risk tools and AI agents at Millennium."/> <meta name="twitter:card" content="summary"/><!--]--><title>Anuj Dhillon - Software Engineer</title>
+		<link rel="preconnect" href="https://fonts.googleapis.com" />
+		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous" />
+		<link
+			rel="stylesheet"
+			href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Sora:wght@200..800&display=swap"
+		/>
+		<script>
+			// Before the first paint, so a light choice never flashes dark.
+			try {
+				if (localStorage.getItem("theme") === "light") document.documentElement.dataset.theme = "light";
+			} catch {}
+		</script>
 		<style>
-			@import url("https://fonts.googleapis.com/css2?family=Noto+Serif:ital@1&display=swap");
-			@import url("https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,500;1,400&family=Sora:wght@200;300;500&display=swap");
+			:root {
+				color-scheme: dark;
 
-            :root {
-                color-scheme: light dark;
+				/* Neutral colors (white/gray shades) */
+				--text1: light-dark(hsl(0, 0%, 12%), hsl(0, 0%, 100%));
+				--text2: light-dark(hsl(0, 0%, 26%), hsl(0, 0%, 88%));
+				--text3: light-dark(hsl(0, 0%, 38%), hsl(0, 0%, 70%));
+				--background1: light-dark(hsl(0, 0%, 98%), hsl(0, 0%, 6%));
+				--background2: light-dark(hsl(0, 0%, 93%), hsl(0, 0%, 12%));
+				--line: color-mix(in srgb, var(--text1) 16%, transparent);
+				--panel: color-mix(in srgb, var(--background1) 78%, transparent);
 
-                /* Neutral colors (white/gray shades) */
-                --text1: light-dark(hsl(0, 0%, 20%), hsl(0, 0%, 100%)); /* Text primary */
-                --text2: light-dark(hsl(0, 0%, 30%), hsl(0, 0%, 88%)); /* Text secondary */
-                --text3: light-dark(hsl(0, 0%, 45%), hsl(0, 0%, 75%)); /* Text tertiary */
-                --background1: light-dark(hsl(0, 0%, 98%), hsl(0, 0%, 12%)); /* Main background */
-                --background2: light-dark(hsl(0, 0%, 93%), hsl(0, 0%, 18%)); /* Cards background */
+				/* Positive (Red) */
+				--positive1: light-dark(hsl(0, 65%, 46%), hsl(0, 75%, 58%));
+				--positive2: light-dark(hsl(0, 70%, 50%), hsl(0, 90%, 68%));
 
-                /* Positive (Red) */
-                --positive1: light-dark(hsl(0, 55%, 50%), hsl(0, 60%, 55%)); /* Pure red */
-                --positive2: light-dark(hsl(0, 60%, 55%), hsl(0, 65%, 70%)); /* Bright pure red */
+				/* Negative (Blue) */
+				--negative1: light-dark(hsl(240, 60%, 50%), hsl(240, 75%, 64%));
+				--negative2: light-dark(hsl(240, 70%, 55%), hsl(240, 100%, 74%));
 
-                /* Negative (Blue) */
-                --negative1: light-dark(hsl(240, 55%, 50%), hsl(240, 60%, 55%)); /* Pure blue */
-                --negative2: light-dark(hsl(240, 60%, 55%), hsl(240, 65%, 70%)); /* Bright pure blue */
-            }
-
-			html {
-				scroll-behavior: smooth;
+				/* The colour of the cursor's charge, set by data-charge on <html> */
+				--cursor: var(--text2);
+				--mono: "JetBrains Mono", monospace;
+				--spring: cubic-bezier(0.2, 1.3, 0.4, 1);
+				--ease: cubic-bezier(0.16, 1, 0.3, 1);
 			}
+
+			:root[data-theme="light"] { color-scheme: light; }
+
+			@property --bite { syntax: "<length>"; inherits: false; initial-value: 34px; }
+
+			:root[data-charge="1"] { --cursor: var(--positive2); }
+			:root[data-charge="-1"] { --cursor: var(--negative2); }
 
 			body {
 				margin: 0;
 				font-family: "Sora", sans-serif;
-				font-size: clamp(0.9rem, 2vw, 1.1rem);
+				font-size: 1rem;
 				line-height: 1.6;
 				color: var(--text1);
 				background-color: var(--background1);
 				height: 100vh;
+				height: 100dvh;
 				overflow: hidden;
-				cursor: none;
-				span {
-					color: var(--negative2);
+			}
+
+			@media (pointer: fine) {
+				:root[data-charge] * { cursor: none !important; }
+			}
+
+			::selection { background: var(--cursor); color: var(--background1); }
+
+			:focus-visible {
+				outline: 2px solid var(--cursor);
+				outline-offset: 4px;
+			}
+
+			h1, h2, h3, h4 { line-height: 1.2; }
+			p { line-height: 1.65; }
+
+			* { scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
+
+			/* Section content arrives in order: --i is its place in the queue. */
+			.reveal {
+				animation: reveal 0.9s var(--ease) backwards;
+				animation-delay: calc(var(--i, 0) * 60ms + 120ms);
+			}
+
+			@keyframes reveal {
+				from {
+					opacity: 0;
+					transform: translateY(28px);
+					filter: blur(8px);
 				}
 			}
 
-			*, a, button {
-				cursor: none !important;
-			}
-
-			h1 { font-size: clamp(2.25rem, 5vw, 3rem); line-height: 1.2; }
-			h2 { font-size: clamp(1.75rem, 4vw, 2rem); line-height: 1.3; }
-			h3 { font-size: clamp(1.25rem, 2.5vw, 1.5rem); line-height: 1.4; }
-			h4 { font-size: clamp(1.1rem, 2vw, 1.25rem); line-height: 1.4; }
-			p { font-size: clamp(0.9rem, 1.5vw, 1rem); line-height: 1.6; }
-
-			*::-webkit-scrollbar {
-			width: 4px;
-			}
-			*::-webkit-scrollbar-thumb {
-			background-color: var(--primary2);
-			}
-			*::-webkit-scrollbar-track {
-			 background-color: var(--text2)
+			@media (prefers-reduced-motion: reduce) {
+				*, *::before, *::after {
+					animation-duration: 0.01ms !important;
+					animation-delay: 0s !important;
+					animation-iteration-count: 1 !important;
+					transition-duration: 0.01ms !important;
+				}
 			}
 		</style>
 	</head>
 	<body>
-		<!--[--><!--[--><!----><!----><!--[!--><!--]--><!----> <!--[!--><!--]--><!----> <div class="content svelte-1uha8ag"><!----><!--[--><section class="snap-section svelte-5cb0da"><!--[!--><!--]--> <div class="landing svelte-1cquofa"><div class="svelte-1cquofa"><p class="svelte-1cquofa">Hi, I am</p> <h1 class="svelte-1cquofa"><div class="letter-text  svelte-w8sbcg"><!--[--><!--[!--><div class="charge-wrapper svelte-hf2mde" data-charge="-1"><span class="letter svelte-w8sbcg" style="--delay: 0s; --float-delay: 1.9731692817990236s; --float-duration: 3.822630774709753s;">A</span><!----></div><!--]--><!--[!--><div class="charge-wrapper svelte-hf2mde" data-charge="-1"><span class="letter svelte-w8sbcg" style="--delay: 0.05s; --float-delay: 0.34841781227359725s; --float-duration: 2.7701925405082584s;">n</span><!----></div><!--]--><!--[!--><div class="charge-wrapper svelte-hf2mde" data-charge="-1"><span class="letter svelte-w8sbcg" style="--delay: 0.1s; --float-delay: 1.7176219428308888s; --float-duration: 2.2786818993232565s;">u</span><!----></div><!--]--><!--[!--><div class="charge-wrapper svelte-hf2mde" data-charge="-1"><span class="letter svelte-w8sbcg" style="--delay: 0.15000000000000002s; --float-delay: 1.5265515400920768s; --float-duration: 3.472271767207611s;">j</span><!----></div><!--]--><!--]--></div><!----> <span class="space svelte-1cquofa"></span> <div class="letter-text  svelte-w8sbcg"><!--[--><!--[!--><div class="charge-wrapper svelte-hf2mde" data-charge="-1"><span class="letter svelte-w8sbcg" style="--delay: 0s; --float-delay: 0.05834280735356279s; --float-duration: 2.8216218521633096s;">D</span><!----></div><!--]--><!--[!--><div class="charge-wrapper svelte-hf2mde" data-charge="-1"><span class="letter svelte-w8sbcg" style="--delay: 0.05s; --float-delay: 1.6647297696064678s; --float-duration: 3.346479431166086s;">h</span><!----></div><!--]--><!--[!--><div class="charge-wrapper svelte-hf2mde" data-charge="-1"><span class="letter svelte-w8sbcg" style="--delay: 0.1s; --float-delay: 0.1386669659524249s; --float-duration: 3.9826527239107534s;">i</span><!----></div><!--]--><!--[!--><div class="charge-wrapper svelte-hf2mde" data-charge="-1"><span class="letter svelte-w8sbcg" style="--delay: 0.15000000000000002s; --float-delay: 0.6476966725878293s; --float-duration: 3.872336209317964s;">l</span><!----></div><!--]--><!--[!--><div class="charge-wrapper svelte-hf2mde" data-charge="-1"><span class="letter svelte-w8sbcg" style="--delay: 0.2s; --float-delay: 1.0265997035050858s; --float-duration: 2.802620420652071s;">l</span><!----></div><!--]--><!--[!--><div class="charge-wrapper svelte-hf2mde" data-charge="-1"><span class="letter svelte-w8sbcg" style="--delay: 0.25s; --float-delay: 1.328966453439449s; --float-duration: 3.1061437737141437s;">o</span><!----></div><!--]--><!--[!--><div class="charge-wrapper svelte-hf2mde" data-charge="-1"><span class="letter svelte-w8sbcg" style="--delay: 0.30000000000000004s; --float-delay: 0.024870668201084634s; --float-duration: 2.424967222723309s;">n</span><!----></div><!--]--><!--]--></div><!----></h1></div> <div class="info svelte-1cquofa"><!--[!--><!--]--></div></div><!----></section><!--]--><!----></div> <canvas id="ionsCanvas" class="svelte-1uha8ag"></canvas><!----><!----><!----><!--]--> <!--[!--><!--]--><!--]-->
+		<!--[--><!--[--><!----><!----><div class="cursor svelte-3szpnq" aria-hidden="true"><div class="ring svelte-3szpnq"><i class="svelte-3szpnq"></i></div> <div class="dot svelte-3szpnq"><i class="svelte-3szpnq">+</i></div></div><!----> <!--[--><div class="tip svelte-1t77b3s"><strong class="svelte-1t77b3s">Right-click to switch charge</strong> Opposites attract, likes repel</div><!--]--><!----> <div class="switch svelte-nym5nb" role="group" aria-label="Your charge"><span class="label svelte-nym5nb">Your charge</span> <div class="options svelte-nym5nb" style="--at: 2;"><!--[--><button aria-label="Negative" aria-pressed="false" class="svelte-nym5nb">−</button><button aria-label="Neutral" aria-pressed="false" class="svelte-nym5nb">0</button><button aria-label="Positive" aria-pressed="true" class="svelte-nym5nb">+</button><!--]--></div></div><!----> <button aria-label="Switch to light theme" class="svelte-14ttdid"><i aria-hidden="true" class="svelte-14ttdid dark"></i></button><!----> <nav aria-label="Sections" class="svelte-7cum6n" style="--at: 0;"><!--[--><button aria-current="true" aria-label="Home" class="svelte-7cum6n"><span class="svelte-7cum6n">Home</span></button><button aria-label="About" class="svelte-7cum6n"><span class="svelte-7cum6n">About</span></button><button aria-label="Skills" class="svelte-7cum6n"><span class="svelte-7cum6n">Skills</span></button><button aria-label="Experience" class="svelte-7cum6n"><span class="svelte-7cum6n">Experience</span></button><button aria-label="Projects" class="svelte-7cum6n"><span class="svelte-7cum6n">Projects</span></button><button aria-label="Contact" class="svelte-7cum6n"><span class="svelte-7cum6n">Contact</span></button><!--]--></nav><!----> <div class="content svelte-1uha8ag"><!----><!--[--><section class="svelte-5cb0da" style="--from: 12vh;"><div class="inner svelte-5cb0da"><!--[!--><!--]--> <div class="landing"><p class="hello reveal svelte-1cquofa">Hi, I am</p> <h1 class="svelte-1cquofa"><span class="first svelte-1cquofa"><span class="text svelte-w8sbcg"><span class="spoken svelte-w8sbcg">Anuj</span> <span aria-hidden="true"><!--[--><div class="charge-wrapper svelte-hf2mde" data-charge="-1"><span class="letter svelte-w8sbcg" style="--x: -39.21861725181672vw; --y: -34.05611228885677vh; --turn: 0deg; animation-delay: 0.2s;">A</span><!----></div><div class="charge-wrapper svelte-hf2mde" data-charge="-1"><span class="letter svelte-w8sbcg" style="--x: 59.591095125491556vw; --y: 5.244714218272214vh; --turn: -83.32332140949592deg; animation-delay: 0.25s;">n</span><!----></div><div class="charge-wrapper svelte-hf2mde" data-charge="-1"><span class="letter svelte-w8sbcg" style="--x: -48.66558084369936vw; --y: 26.321273680129277vh; --turn: -62.98872188341881deg; animation-delay: 0.30000000000000004s;">u</span><!----></div><div class="charge-wrapper svelte-hf2mde" data-charge="-1"><span class="letter svelte-w8sbcg" style="--x: 12.180291829125025vw; --y: -44.06299781180928vh; --turn: 35.70665158175523deg; animation-delay: 0.35000000000000003s;">j</span><!----></div><!--]--></span></span><!----></span> <span class="last svelte-1cquofa"><span class="text svelte-w8sbcg"><span class="spoken svelte-w8sbcg">Dhillon</span> <span aria-hidden="true"><!--[--><div class="charge-wrapper svelte-hf2mde" data-charge="1"><span class="letter svelte-w8sbcg" style="--x: 45.23413526059828vw; --y: 29.564396942345507vh; --turn: 0deg; animation-delay: 0.4s;">D</span><!----></div><div class="charge-wrapper svelte-hf2mde" data-charge="1"><span class="letter svelte-w8sbcg" style="--x: -59.98158252211239vw; --y: 1.1148941454010994vh; --turn: -83.32332140949592deg; animation-delay: 0.45s;">h</span><!----></div><div class="charge-wrapper svelte-hf2mde" data-charge="1"><span class="letter svelte-w8sbcg" style="--x: 43.225948739450324vw; --y: -31.208628814970506vh; --turn: -62.98872188341881deg; animation-delay: 0.5s;">i</span><!----></div><div class="charge-wrapper svelte-hf2mde" data-charge="1"><span class="letter svelte-w8sbcg" style="--x: -3.767503375444906vw; --y: 44.911199372236275vh; --turn: 35.70665158175523deg; animation-delay: 0.55s;">l</span><!----></div><div class="charge-wrapper svelte-hf2mde" data-charge="1"><span class="letter svelte-w8sbcg" style="--x: -37.66968211478316vw; --y: -35.02584353404343vh; --turn: 89.98136101284022deg; animation-delay: 0.6000000000000001s;">l</span><!----></div><div class="charge-wrapper svelte-hf2mde" data-charge="1"><span class="letter svelte-w8sbcg" style="--x: 59.32227709120015vw; --y: 6.744474434832855vh; --turn: 32.315251861995144deg; animation-delay: 0.65s;">o</span><!----></div><div class="charge-wrapper svelte-hf2mde" data-charge="1"><span class="letter svelte-w8sbcg" style="--x: -49.818066522511515vw; --y: 25.079177408294765vh; --turn: -65.55246910484362deg; animation-delay: 0.7000000000000001s;">n</span><!----></div><!--]--></span></span><!----></span></h1> <div class="foot reveal svelte-1cquofa" style="--i: 14;"><p class="svelte-1cquofa">Full-stack software engineer at Millennium</p> <button class="svelte-1cquofa">Scroll to explore my work <i aria-hidden="true" class="svelte-1cquofa"></i></button></div></div><!----></div></section><!--]--><!----></div> <canvas aria-hidden="true" class="svelte-ukgr4x"></canvas><!----><!----><!----><!----><!--]--> <!--[!--><!--]--><!--]-->
 			
 			<script>
 				{
-					__sveltekit_1y7kxx4 = {
+					__sveltekit_1a3ispg = {
 						base: new URL(".", location).pathname.slice(0, -1)
 					};
 
 					const element = document.currentScript.parentElement;
 
 					Promise.all([
-						import("./internal/immutable/entry/start._rvNB-ox.js"),
-						import("./internal/immutable/entry/app.BuPP9bvK.js")
+						import("./internal/immutable/entry/start.D7UIopC7.js"),
+						import("./internal/immutable/entry/app.J3c5Buyq.js")
 					]).then(([kit, app]) => {
 						kit.start(app, element, {
 							node_ids: [0, 2],
