@@ -25,3 +25,12 @@ export function readPalette(): Palette {
 export function onSchemeChange(callback: () => void): () => void {
     return isDarkTheme.subscribe(callback);
 }
+
+/** The colour for a charge from -1 to 1, between the palette's negative and positive. */
+export function chargeColor(palette: Palette, charge: number): string {
+    const channels = (color: string) => color.match(/[\d.]+/g)!.map(Number);
+    const from = channels(palette.negative);
+    const to = channels(palette.positive);
+    const mixed = [0, 1, 2].map((i) => Math.round(from[i] + (to[i] - from[i]) * ((charge + 1) / 2)));
+    return `rgb(${mixed.join(", ")})`;
+}

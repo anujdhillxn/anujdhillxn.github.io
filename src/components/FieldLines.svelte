@@ -5,6 +5,7 @@
     import { pointer } from "$lib/charged";
     import { traceLine, type Point, type Pole } from "$lib/field";
     import { onSchemeChange, readPalette } from "$lib/palette";
+    import { negativePole as negative, positivePole as positive } from "$lib/poles";
     import { waves } from "$lib/waves";
 
     const { section } = $props<{ section: number }>();
@@ -35,8 +36,6 @@
         let frame = 0;
         let strength = 0;
         let cursorPull = 0;
-        const negative: Pole = { x: 0, y: 0, charge: -1 };
-        const positive: Pole = { x: 0, y: 0, charge: 1 };
         const cursor: Pole = { x: 0, y: 0, charge: 0 };
 
         const place = (pole: Pole, [fx, fy]: number[], ease: number) => {

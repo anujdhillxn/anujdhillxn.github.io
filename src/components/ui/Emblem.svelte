@@ -1,7 +1,12 @@
 <script lang="ts">
     import { onMount } from "svelte";
     import { emblems } from "$lib/emblems";
-    import { onSchemeChange, readPalette } from "$lib/palette";
+    import { get } from "svelte/store";
+    import { pointer } from "$lib/charged";
+    import { cursorCharge } from "$lib/cursorCharge";
+    import { chargeAt, type Pole } from "$lib/field";
+    import { chargeColor, onSchemeChange, readPalette } from "$lib/palette";
+    import { negativePole, positivePole } from "$lib/poles";
 
     const { id } = $props<{ id: string }>();
     let canvas: HTMLCanvasElement;
@@ -12,6 +17,17 @@
         const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
         let palette = readPalette();
         let frame = 0;
+        const cursor: Pole = { x: 0, y: 0, charge: get(cursorCharge) };
+
+        let clicked: { x: number; y: number; at: number } | null = null;
+
+        const handleDown = (e: PointerEvent) => {
+            const box = canvas.getBoundingClientRect();
+            const x = e.clientX - box.left;
+            const y = e.clientY - box.top;
+            if (x < 0 || y < 0 || x > box.width || y > box.height) return;
+            clicked = { x, y, at: performance.now() };
+        };
 
         const draw = (now: number) => {
             const ratio = Math.min(devicePixelRatio, 2);
@@ -22,16 +38,29 @@
             }
             ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
             ctx.clearRect(0, 0, w, h);
-            emblems[id]?.(ctx, w, h, still ? 4 : now / 1000, palette);
-            if (!still) frame = requestAnimationFrame(draw);
+            const box = canvas.getBoundingClientRect();
+            cursor.x = pointer.x;
+            cursor.y = pointer.y;
+            // Eased, so a change of charge washes over rather than snaps.
+            cursor.charge += (get(cursorCharge) - cursor.charge) * 0.12;
+            const poles = [negativePole, positivePole, { ...cursor, charge: -cursor.charge }];
+            const tint = (x: number, y: number) =>
+                chargeColor(palette, chargeAt(poles, box.left + x, box.top + y));
+            // With reduced motion the shapes hold still and only their colours follow.
+            const touch = {
+                cursor: { x: cursor.x - box.left, y: cursor.y - box.top, charge: still ? 0 : cursor.charge },
+                click: clicked && !still ? { ...clicked, age: (now - clicked.at) / 1000 } : null,
+                tint,
+            };
+            emblems[id]?.(ctx, w, h, still ? 4 : now / 1000, palette, touch);
+            frame = requestAnimationFrame(draw);
         };
 
         frame = requestAnimationFrame(draw);
-        const stopWatching = onSchemeChange(() => {
-            palette = readPalette();
-            if (still) frame = requestAnimationFrame(draw);
-        });
+        const stopWatching = onSchemeChange(() => (palette = readPalette()));
+        window.addEventListener("pointerdown", handleDown);
         return () => {
+            window.removeEventListener("pointerdown", handleDown);
             cancelAnimationFrame(frame);
             stopWatching();
         };
