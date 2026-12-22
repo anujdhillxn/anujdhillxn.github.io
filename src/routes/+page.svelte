@@ -88,11 +88,11 @@
         }
     };
 
-    // The keys that scroll a page move between sections, except while typing.
+    // The arrow and page keys move between sections, except while typing.
     const handleKey = (e: KeyboardEvent) => {
         const target = e.target as HTMLElement;
         if (target.closest("input, textarea, [contenteditable]")) return;
-        if (["ArrowDown", "PageDown", " "].includes(e.key)) {
+        if (["ArrowDown", "PageDown"].includes(e.key)) {
             e.preventDefault();
             goDown();
         } else if (["ArrowUp", "PageUp"].includes(e.key)) {
