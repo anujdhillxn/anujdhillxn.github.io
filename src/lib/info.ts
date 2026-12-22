@@ -35,8 +35,21 @@ export type Experience = {
 
 const projects: Project[] = [
     {
+        id: "saambha",
+        skills: "Rust,AI Agents,Claude",
+        links: [
+            {
+                url: "https://github.com/anujdhillxn/saambha",
+                icon: IconGithub,
+            },
+        ],
+        title: "Saambha",
+        description:
+            "Voice assistant for the Linux desktop: speak from a hotkey, your phone or your watch, and an AI agent (Claude Code, or a local model) does it on the desktop and answers aloud. One Rust process with a small animated dot that shows what it's doing; the phone and watch double as an air mouse.",
+    },
+    {
         id: "ions",
-        skills: "Rust,WebAssembly,WebGPU",
+        skills: "Rust",
         links: [
             {
                 url: "https://github.com/anujdhillxn/ions-rs",
@@ -48,23 +61,25 @@ const projects: Project[] = [
             },
         ],
         title: "Ions.rs",
-        description: "Charged-particle animation in Rust, drawn on the GPU - the background you're seeing right now, and my lock screen",
+        description:
+            "Charged particles that attract, repel and trail, simulated in Rust and drawn on the GPU: the background you're seeing right now, and my lock screen.",
     },
     {
         id: "lucive",
-        skills: "Typescript,React Native, Python, Java, Django, PostgreSQL",
+        skills: "Typescript,React Native,Java,Python,Django,PostgreSQL",
         links: [
             {
                 url: "https://github.com/anujdhillxn/lucive",
                 icon: IconGithub,
             },
             {
-                url: `/lucive`, //TODO: fix me
+                url: "/lucive",
                 icon: IconLink,
             },
         ],
         title: "Lucive",
-        description: "Android app for digital detox and screentime management",
+        description:
+            "Android app for a digital detox: it tracks screen time by day, hour and session, and lets you set limits with a partner, whose approval any change needs.",
     },
     {
         id: "agnocpeed",
@@ -80,7 +95,8 @@ const projects: Project[] = [
             },
         ],
         title: "Agnocpeed",
-        description: "Desktop app for competitive programming support.",
+        description:
+            "Desktop app for competitive programming: read problems, run the sample tests, follow live standings and hear how submissions went, all in one window.",
     },
     {
         id: "igbot",
@@ -95,73 +111,6 @@ const projects: Project[] = [
         description:
             "Automated bot for instagram for posting, scraping and gathering followers",
     },
-    {
-        id: "cpb",
-        skills: "C++,DSA",
-        links: [
-            {
-                url: "https://github.com/anujdhillxn/CompetitiveProgramming_Boilerplate",
-                icon: IconGithub,
-            },
-        ],
-        title: "Competitive Programming Templates",
-        description:
-            "Implementations of various standard Data structures and algorithms",
-    },
-    {
-        id: "fd",
-        skills: "Python,Flask,DSA",
-        links: [
-            {
-                url: "https://github.com/anujdhillxn/functiondifferentiator",
-                icon: IconGithub,
-            },
-            {
-                url: "https://functiondifferentiator.onrender.com",
-                icon: IconLink,
-            },
-        ],
-        title: "Function Differentiator",
-        description: "Flask app to find derivative of a function",
-    },
-    {
-        id: "fb",
-        skills: "Python",
-        links: [
-            {
-                url: "https://github.com/anujdhillxn/flipbook",
-                icon: IconGithub,
-            },
-        ],
-        title: "Flipbook language",
-        description: "A language for generating flipbooks using pictures",
-    },
-    // {
-    //     id: 1,
-    //     skills: "Python",
-    //     links: [
-    //         {
-    //             url: "https://github.com/anujdhillxn/redditscraper",
-    //             icon: IconGithub,
-    //         },
-    //     ],
-    //     image: redditscraper,
-    //     title: "Reddit-Scraper",
-    //     description: "Download Reddit images and videos using Python",
-    // },
-    // {
-    //     id: 2,
-    //     skills: "Python,Machine Learning",
-    //     links: [
-    //         {
-    //             url: "https://github.com/anujdhillxn/visualcursor",
-    //             icon: IconGithub,
-    //         },
-    //     ],
-    //     image: visualcursor,
-    //     title: "Visual Cursor",
-    //     description: "Control mouse with eyeball movement",
-    // },
 ];
 
 const experiences: Experience[] = [
@@ -219,7 +168,6 @@ const links = [
 export const info = {
     cvLink: "/Anuj%20Dhillon%20Resume.pdf",
     email: "anuj.dhillon.14@gmail.com",
-    phoneNumber: "+918569919298",
     links,
     projects,
     experiences,

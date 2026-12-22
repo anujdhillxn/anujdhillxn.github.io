@@ -9,8 +9,8 @@
         <div class="about-left">
             <h3>What I do</h3>
         <p class="about-text">
-            I am fullstack software engineer.
-            <br /> I enjoy solving problems and making products that works well for both the end users and my team.
+            I am a full-stack software engineer.
+            <br /> I enjoy solving problems and making products that work well for both the end users and my team.
             <br /> If this interests you, I am always open to discussing new opportunities.
         </p>
         </div>

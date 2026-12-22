@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { cursorCharge } from '$lib/cursorCharge';
+	import { cursorCharge, type ChargeValue } from '$lib/cursorCharge';
 
 	let cursorX = $state(0);
 	let cursorY = $state(0);
@@ -17,7 +17,7 @@
 
 		const handleContextMenu = (e: MouseEvent) => {
 			e.preventDefault();
-			cursorCharge.update(current => current === 1 ? -1 : current + 1);
+			cursorCharge.update(current => (current === 1 ? -1 : current + 1) as ChargeValue);
 		};
 
 		window.addEventListener('mousemove', handleMouseMove);

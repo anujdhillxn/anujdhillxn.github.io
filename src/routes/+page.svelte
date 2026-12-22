@@ -88,6 +88,19 @@
         }
     };
 
+    // The keys that scroll a page move between sections, except while typing.
+    const handleKey = (e: KeyboardEvent) => {
+        const target = e.target as HTMLElement;
+        if (target.closest("input, textarea, [contenteditable]")) return;
+        if (["ArrowDown", "PageDown", " "].includes(e.key)) {
+            e.preventDefault();
+            goDown();
+        } else if (["ArrowUp", "PageUp"].includes(e.key)) {
+            e.preventDefault();
+            goUp();
+        }
+    };
+
     let touchStartY = 0;
     let swipeDistance = 0;
 
@@ -195,6 +208,18 @@
     });
 
 </script>
+
+<svelte:head>
+    <title>Anuj Dhillon - Software Engineer</title>
+    <meta name="description" content="Full-stack software engineer in Bengaluru, building risk tools and AI agents at Millennium. Projects include Saambha, a voice assistant for the Linux desktop, and Ions.rs." />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://anujdhillxn.in/" />
+    <meta property="og:title" content="Anuj Dhillon - Software Engineer" />
+    <meta property="og:description" content="Full-stack software engineer in Bengaluru, building risk tools and AI agents at Millennium." />
+    <meta name="twitter:card" content="summary" />
+</svelte:head>
+
+<svelte:window onkeydown={handleKey} />
 
 <CustomCursor />
 <CursorTooltip />

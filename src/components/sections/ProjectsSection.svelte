@@ -8,10 +8,9 @@
         expandedProjectId = expandedProjectId === projectId ? null : projectId;
     };
 
-    // Calculate height based on number of accordions
-    // Each collapsed accordion header is approximately 70px
+    // Each collapsed header is about 70px; an open project needs room for its description and links.
     const accordionHeaderHeight = 70;
-    const totalHeight = info.projects.length * accordionHeaderHeight;
+    const totalHeight = Math.max(info.projects.length * accordionHeaderHeight, 360);
 
     // Calculate animation delay based on distance from clicked item
     const getAnimationDelay = (projectId: string) => {

@@ -41,6 +41,7 @@
     });
 </script>
 
+{#if apiCallStatus === LOADED}
 <div class="comment-box">
     <div class="write-area">
         <div class="inputtext">
@@ -65,24 +66,23 @@
             </ChargeWrapper>
         </div>
     </div>
-    {#if apiCallStatus === LOADED}
-        <div class="display-area">
-            <div id="comment-list">
-                {#each commentList as item}
-                    <div class="comment">
-                        <div class="comment-body">
-                            <p>{item.content}</p>
-                        </div>
-                        <div class="comment-info">
-                            <span class="comment-author">{item.author}</span>
-                            <p>{item.dateAdded}</p>
-                        </div>
+    <div class="display-area">
+        <div id="comment-list">
+            {#each commentList as item}
+                <div class="comment">
+                    <div class="comment-body">
+                        <p>{item.content}</p>
                     </div>
-                {/each}
-            </div>
+                    <div class="comment-info">
+                        <span class="comment-author">{item.author}</span>
+                        <p>{item.dateAdded}</p>
+                    </div>
+                </div>
+            {/each}
         </div>
-    {/if}
+    </div>
 </div>
+{/if}
 
 <style>
     .comment-box {
