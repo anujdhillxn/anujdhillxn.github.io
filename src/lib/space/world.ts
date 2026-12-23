@@ -1,4 +1,4 @@
-import { add, cross, normalize, subtract, type Vec3 } from "./vector";
+import { add, cross, normalize, type Vec3 } from "./vector";
 
 const radians = (degrees: number) => (degrees * Math.PI) / 180;
 
@@ -99,28 +99,6 @@ export function viewAt(index: number, aspect: number): View {
     const [x, y] = isSqueezed ? [-0.03, -0.15] : [seenAt[0] * Math.min(1, aspect / 1.5), seenAt[1]];
     const forward = normalize(add(add(toHole, right, -x / focal), up, -y / focal));
     return { from: add(near.at, out, isSqueezed ? 40 : distance), forward, roll };
-}
-
-/** Slows the route down around each stop, so there is time to read, and hurries in between. */
-export function lingering(progress: number): number {
-    const from = Math.floor(progress);
-    const t = progress - from;
-    return from + t * t * t * (t * (t * 6 - 15) + 10);
-}
-
-/** Where the camera is anywhere on its route. */
-export function viewBetween(place: number, aspect: number): View {
-    const from = Math.floor(place);
-    const t = place - from;
-    const a = viewAt(from, aspect);
-    if (!t) return a;
-    const b = viewAt(from + 1, aspect);
-    const mix = (x: Vec3, y: Vec3) => add(x, subtract(y, x), t);
-    return {
-        from: mix(a.from, b.from),
-        forward: normalize(mix(a.forward, b.forward)),
-        roll: a.roll + (b.roll - a.roll) * t,
-    };
 }
 
 /** Where the camera comes from when the page opens. */

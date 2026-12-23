@@ -10,6 +10,7 @@
     import TechnologyPlanets from "../components/TechnologyPlanets.svelte";
     import { info } from "$lib/info";
     import { firstStop, sections, stops } from "$lib/space/world";
+    import { steps } from "$lib/steps";
     import SectionRail from "../components/SectionRail.svelte";
     import ThemeSwitch from "../components/ThemeSwitch.svelte";
     import Space from "../components/Space.svelte";
@@ -20,24 +21,16 @@
 
     let apiCallStatus = $state(LOADING);
     let commentList: Comment[] = $state([]);
-    let scroller: HTMLElement;
-    /** Where the camera is on its route: 2.5 is halfway between the third stop and the fourth. */
-    let progress = $state(0);
-    const current = $derived(Math.round(progress));
+    /** The stop the camera is at, or on its way to. */
+    let current = $state(0);
 
-    /** How far to scroll from one stop to the next, as a part of the screen's height. */
-    const STEP = 0.8;
     const [jobsAt, projectsAt] = ["Experience", "Projects"].map(firstStop);
-    /** The rail's dot glides through a section as its stops pass. */
+    /** The rail's dot moves through a section as its stops pass. */
     const railPlaces = stops.map(({ section }, i) => {
         const first = firstStop(section);
         const count = stops.filter((each) => each.section === section).length;
         return sections.indexOf(section) + (i - first) / count;
     });
-    const railPosition = (at: number) => {
-        const from = Math.floor(at);
-        return railPlaces[from] + ((railPlaces[from + 1] ?? railPlaces[from]) - railPlaces[from]) * (at - from);
-    };
     /** The words go on the side the black hole isn't. */
     const side = (stop: number) => -Math.sign(stops[stop].seenAt[0]);
 
@@ -54,27 +47,19 @@
         }
     };
 
-    const stepSize = () => scroller.clientHeight * STEP;
-    const follow = () => (progress = Math.min(stops.length - 1, Math.max(0, scroller.scrollTop / stepSize())));
-    /** Straight to a stop: the camera flies there by itself. */
     const goTo = (stop: number) => {
-        if (stops[stop]) scroller.scrollTo({ top: stop * stepSize(), behavior: "instant" });
+        if (stops[stop]) current = stop;
     };
-    const goDown = () => goTo(current + 1);
-    const goUp = () => goTo(current - 1);
-    const handleResize = () => scroller.scrollTo({ top: progress * stepSize(), behavior: "instant" });
+    const goBy = (step: number) => goTo(current + step);
 
     // The arrow and page keys move between stops, except while typing.
     const handleKey = (e: KeyboardEvent) => {
         const target = e.target as HTMLElement;
         if (target.closest("input, textarea, [contenteditable]")) return;
-        // Space would scroll the page: here it only presses buttons.
-        if (e.key === " " && !target.closest("button")) e.preventDefault();
         const down = ["ArrowDown", "PageDown"].includes(e.key);
         if (!down && !["ArrowUp", "PageUp"].includes(e.key)) return;
         e.preventDefault();
-        if (down) goDown();
-        else goUp();
+        goBy(down ? 1 : -1);
     };
 
     onMount(() => {
@@ -92,7 +77,7 @@
     <meta name="twitter:card" content="summary" />
 </svelte:head>
 
-<svelte:window onkeydown={handleKey} onresize={handleResize} />
+<svelte:window onkeydown={handleKey} />
 
 <CustomCursor />
 <CursorTooltip />
@@ -101,59 +86,63 @@
 <SectionRail
     names={sections}
     current={sections.indexOf(stops[current].section)}
-    position={railPosition(progress)}
+    position={railPlaces[current]}
     onselect={(i) => goTo(firstStop(sections[i]))}
 />
-<div class="scroller" bind:this={scroller} onscroll={follow}>
-    <div class="screen">
-        <Space {progress}>
-            <Page stop={0} {current}>
-                <LandingPageSection />
+<div class="screen" use:steps={goBy}>
+    <Space stop={current}>
+        <Page stop={0} {current}>
+            <LandingPageSection />
+        </Page>
+        <Page title="About" stop={firstStop("About")} {current}>
+            <AboutSection />
+        </Page>
+        <Page title="Technologies" stop={firstStop("Technologies")} until={jobsAt - 1} {current}>
+            <TechnologiesSection />
+        </Page>
+        <TechnologyPlanets />
+        {#each info.experiences as job, i}
+            <Page stop={jobsAt + i} {current}>
+                <ExperienceSection {job} side={side(jobsAt + i)} />
             </Page>
-            <Page title="About" stop={firstStop("About")} {current}>
-                <AboutSection />
+        {/each}
+        {#each info.projects as project, i}
+            {@const stop = projectsAt + i}
+            <Page {stop} {current}>
+                <ProjectsSection
+                    {project}
+                    side={side(stop)}
+                    place="{i + 1} of {info.projects.length}"
+                />
             </Page>
-            <Page title="Technologies" stop={firstStop("Technologies")} until={jobsAt - 1} {current}>
-                <TechnologiesSection />
-            </Page>
-            <TechnologyPlanets />
-            {#each info.experiences as job, i}
-                <Page stop={jobsAt + i} {current}>
-                    <ExperienceSection {job} side={side(jobsAt + i)} />
-                </Page>
-            {/each}
-            {#each info.projects as project, i}
-                {@const stop = projectsAt + i}
-                <Page {stop} {current}>
-                    <ProjectsSection
-                        {project}
-                        side={side(stop)}
-                        place="{i + 1} of {info.projects.length}"
-                    />
-                </Page>
-            {/each}
-            <Page title="Contact" stop={firstStop("Contact")} {current}>
-                <ContactSection {commentList} {apiCallStatus} />
-            </Page>
-        </Space>
-    </div>
-    <div aria-hidden="true" style:height="{(stops.length - 1) * STEP * 100}%"></div>
+        {/each}
+        <Page title="Contact" stop={firstStop("Contact")} {current}>
+            <ContactSection {commentList} {apiCallStatus} />
+        </Page>
+    </Space>
 </div>
 
 <style>
-    /* The page scrolls for real, while the screen stays put and shows where the camera has got to. */
-    .scroller {
+    .screen {
+        position: relative;
         height: 100vh;
         height: 100dvh;
-        overflow: hidden auto;
-        overscroll-behavior: none;
-        scrollbar-width: none;
+        overflow: hidden;
+        /* Swiping and holding are the site's own: neither pans the page nor selects its text. */
+        touch-action: pinch-zoom;
     }
 
-    .screen {
-        position: sticky;
-        top: 0;
-        height: 100%;
-        overflow: hidden;
+    @media (pointer: coarse) {
+        .screen :global(:not(input, textarea)) {
+            user-select: none;
+            -webkit-user-select: none;
+            -webkit-touch-callout: none;
+            -webkit-user-drag: none;
+        }
+    }
+
+    /* Swiping down goes a stop back rather than reloading the page. */
+    :global(html, body) {
+        overscroll-behavior: none;
     }
 </style>

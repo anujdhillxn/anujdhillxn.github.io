@@ -2,7 +2,7 @@
     import { onMount } from "svelte";
     import { emblems } from "$lib/emblems";
     import { get } from "svelte/store";
-    import { pointer } from "$lib/charged";
+    import { pointer } from "$lib/pointer";
     import { cursorCharge } from "$lib/cursorCharge";
     import { chargeAt, type Pole } from "$lib/field";
     import { chargeColor, onSchemeChange, readPalette } from "$lib/palette";

@@ -101,6 +101,7 @@
         margin: 0;
         padding: 0 1rem 0 0;
         overflow-y: auto;
+        touch-action: pan-y;
         list-style: none;
     }
 

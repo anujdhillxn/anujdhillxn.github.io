@@ -1,18 +1,19 @@
 <script lang="ts">
     import { onMount, type Snippet } from "svelte";
     import { get } from "svelte/store";
-    import { pointer } from "$lib/charged";
+    import { wake } from "$lib/charged";
+    import { isPresent, pointer } from "$lib/pointer";
     import { cursorCharge } from "$lib/cursorCharge";
     import { onSchemeChange, readPalette } from "$lib/palette";
     import { negativePole, positivePole } from "$lib/poles";
     import { Camera } from "$lib/space/camera";
     import { drawSky, towards } from "$lib/space/sky";
     import { arrange } from "$lib/space/stage";
-    import { focalLength, holes, lingering, viewBetween } from "$lib/space/world";
+    import { focalLength, holes, viewAt } from "$lib/space/world";
 
-    const { progress, children } = $props<{
-        /** Where the camera is on its route: 2.5 is halfway between two stops. */
-        progress: number;
+    const { stop, children } = $props<{
+        /** The stop the camera flies to, or stays at. */
+        stop: number;
         children: Snippet;
     }>();
 
@@ -29,7 +30,7 @@
         let charge = 0;
         let frame = 0;
         let last = 0;
-        let lastProgress = progress;
+        let lastStop = stop;
 
         const resize = () => {
             // As sharp as the screen, up to where the eye stops noticing.
@@ -45,23 +46,22 @@
             last = now;
             const aspect = innerWidth / innerHeight;
             const focal = focalLength(aspect);
-            const isPresent = pointer.x > -1000;
-            const [x, y] = isPresent ? [pointer.x, pointer.y] : [innerWidth / 2, innerHeight / 2];
+            const [x, y] = isPresent() ? [pointer.x, pointer.y] : [innerWidth / 2, innerHeight / 2];
             const ease = Math.min(seconds * 3, 1);
             lean[0] += ((x / innerWidth) * 2 - 1 - lean[0]) * ease;
             lean[1] += (1 - (y / innerHeight) * 2 - lean[1]) * ease;
             // Eased, so the lines bend over rather than jump when the charge changes.
-            charge += ((isPresent && !isStill ? get(cursorCharge) : 0) - charge) * Math.min(seconds * 8, 1);
+            charge += ((isPresent() && !isStill ? get(cursorCharge) : 0) - charge) * Math.min(seconds * 8, 1);
             if (Math.abs(charge) < 0.005) charge = 0;
 
-            // Scrolling moves a little at a time; anything more is a jump to another stop.
-            if (Math.abs(progress - lastProgress) > 0.45) camera.fly();
-            lastProgress = progress;
-            const place = isStill ? Math.round(progress) : lingering(progress);
-            const view = viewBetween(place, aspect);
+            if (stop !== lastStop) camera.fly();
+            lastStop = stop;
+            const view = viewAt(stop, aspect);
             if (isStill) camera.jumpTo(view);
             else camera.update(view, seconds, lean);
-            world.style.perspective = `${arrange(camera, place, isStill ? null : seconds)}px`;
+            // Pages pass under a cursor that stays put.
+            if (isPresent() && camera.isMoving) wake();
+            world.style.perspective = `${arrange(camera, stop, isStill ? null : seconds)}px`;
 
             [negativePole, positivePole].forEach((pole, i) => {
                 const at = camera.project(holes[i].at, focal);
@@ -93,7 +93,7 @@
 
     // With reduced motion nothing runs between sections, so each one is drawn once.
     $effect(() => {
-        progress;
+        stop;
         redraw();
     });
 </script>

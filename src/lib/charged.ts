@@ -1,5 +1,6 @@
 import { get } from "svelte/store";
 import { cursorCharge } from "./cursorCharge";
+import { onPointerMove, pointer } from "./pointer";
 
 type Body = {
     el: HTMLElement;
@@ -25,7 +26,6 @@ const DAMPING = 0.76;
 
 const bodies = new Set<Body>();
 const lit = new Set<HTMLElement>();
-export const pointer = { x: -9999, y: -9999 };
 let frame = 0;
 let listening = false;
 
@@ -78,18 +78,15 @@ function step() {
     frame = moving ? requestAnimationFrame(step) : 0;
 }
 
-function wake() {
+/** Lets everything charged feel the cursor again: when it, or what is under it, has moved. */
+export function wake() {
     if (!frame) frame = requestAnimationFrame(step);
 }
 
 function listen() {
     if (listening) return;
     listening = true;
-    window.addEventListener("pointermove", (e) => {
-        pointer.x = e.clientX;
-        pointer.y = e.clientY;
-        wake();
-    });
+    onPointerMove(wake);
     cursorCharge.subscribe(wake);
 }
 

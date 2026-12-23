@@ -1,9 +1,9 @@
 import { add, dot, length, normalize, subtract, type Vec3 } from "./vector";
 import { arrival, holes, lookAxes, type View } from "./world";
 
-/** How quickly the camera follows: closely while scrolling, unhurried when sent far away at once. */
-const FOLLOW = 9;
-const FLY = 2.3;
+/** How quickly the camera flies: gently as it sets off, then ever faster. */
+const SET_OFF = 3.5;
+const CRUISE = 13;
 const KEEP_AWAY = 3;
 
 /** Goes after whichever view it is given, without ever starting or stopping suddenly. */
@@ -19,6 +19,10 @@ export class Glide {
     get view(): View {
         const s = this.state;
         return { from: [s[0], s[1], s[2]], forward: normalize([s[3], s[4], s[5]]), roll: s[6] };
+    }
+
+    get isMoving(): boolean {
+        return this.speeds.some((speed) => Math.abs(speed) > 0.02);
     }
 
     jumpTo(view: View) {
@@ -39,7 +43,7 @@ export class Glide {
 /** Flies to whichever view it is given, and can be sent elsewhere halfway. */
 export class Camera {
     private glide = new Glide(arrival);
-    pace = FLY;
+    pace = SET_OFF;
     position: Vec3 = arrival.from;
     /** Right, up and forward. */
     axes = lookAxes(normalize(arrival.forward), arrival.roll);
@@ -49,15 +53,18 @@ export class Camera {
         this.aim([0, 0]);
     }
 
-    /** Takes its time to the next view, which is far from this one. */
+    get isMoving(): boolean {
+        return this.glide.isMoving;
+    }
+
+    /** Sets off for another view. */
     fly() {
-        this.pace = FLY;
+        this.pace = SET_OFF;
     }
 
     /** Moves on by some seconds. "lean" is how far the cursor pulls the view to its side, from -1 to 1. */
     update(view: View, seconds: number, lean: [number, number]) {
-        const left = length(subtract(view.from, this.glide.view.from));
-        if (left < 1.5) this.pace += (FOLLOW - this.pace) * Math.min(1, seconds * 3);
+        this.pace += (CRUISE - this.pace) * Math.min(1, seconds * 1.5);
         this.glide.update(view, seconds, this.pace);
         this.aim(lean);
     }

@@ -2,7 +2,7 @@
     const { names, current, position, onselect } = $props<{
         names: string[];
         current: number;
-        /** Where the dot is, which can be between two sections. */
+        /** Where the dot is: partway to the next section when this one has more stops. */
         position: number;
         onselect: (index: number) => void;
     }>();

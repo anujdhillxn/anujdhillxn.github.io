@@ -1,6 +1,6 @@
 import { Glide, type Camera } from "./camera";
-import { add, dot, length, subtract, type Vec3 } from "./vector";
-import { firstStop, focalLength, holes, lookAxes, orbitPoint, planets, ROW, viewAt, viewBetween, type Planet } from "./world";
+import { add, length, subtract, type Vec3 } from "./vector";
+import { firstStop, focalLength, holes, lookAxes, orbitPoint, planets, ROW, viewAt, type Planet } from "./world";
 
 /** How far in front of the camera a page floats, when the camera is at its stop. */
 const PAGE_DISTANCE = 9;
@@ -57,15 +57,15 @@ const smooth = (from: number, to: number, value: number) => {
 };
 
 /**
- * Puts every element where the camera sees it. "place" is how far along its route the camera is, and
+ * Puts every element where the camera sees it. "current" is the stop it is at or flying to, and
  * "seconds" the time since the last frame, or null to skip all fading. Returns the CSS perspective.
  */
-export function arrange(camera: Camera, place: number, seconds: number | null) {
+export function arrange(camera: Camera, current: number, seconds: number | null) {
     const aspect = innerWidth / innerHeight;
     const perspective = (focalLength(aspect) * innerHeight) / 2;
     const pixels = perspective / PAGE_DISTANCE;
-    // The two stops the camera is between show, and what it leaves behind fades.
-    const wanted = (stop: number) => 1 - smooth(0.7, 1, Math.abs(stop - place));
+    // Only what is at that stop shows, and what the camera leaves behind fades.
+    const wanted = (stop: number) => (stop === current ? 1 : 0);
     const fade = seconds === null ? 1 : Math.min(1, seconds * 5);
 
     const put = (el: HTMLElement, at: Vec3, axes: [Vec3, Vec3, Vec3], scale: number, opacity: number, near = 0.8) => {
@@ -88,18 +88,15 @@ export function arrange(camera: Camera, place: number, seconds: number | null) {
 
     for (const entry of pages) {
         const { el, stop, until, glide } = entry;
-        const nearest = Math.min(until, Math.max(stop, place));
+        const nearest = Math.min(until, Math.max(stop, current));
         // It glides just as the camera does, so between its own stops the two move as one.
-        if (seconds === null) glide.jumpTo(viewBetween(nearest, aspect));
-        else glide.update(viewBetween(nearest, aspect), seconds, camera.pace);
+        if (seconds === null) glide.jumpTo(viewAt(nearest, aspect));
+        else glide.update(viewAt(nearest, aspect), seconds, camera.pace);
         const view = glide.view;
         const at = add(view.from, view.forward, PAGE_DISTANCE);
         const far = length(subtract(at, camera.position));
         const fit = Math.min(1, (innerHeight - MARGIN) / entry.height);
-        // Never from behind, where its words would be mirrored.
-        const facing = dot(subtract(at, camera.position), view.forward) / far;
-        const isAt = Math.abs(nearest - place) < 0.3;
-        entry.shown += (wanted(nearest) * (isAt ? 1 : smooth(0.45, 0.8, facing)) - entry.shown) * fade;
+        entry.shown += (wanted(nearest) - entry.shown) * fade;
         const isSeen = put(el, at, lookAxes(view.forward, view.roll * 0.85), fit, entry.shown * smooth(70, 35, far));
         // Once the camera has flown past, what was left of it doesn't flash up again.
         if (!isSeen && entry.shown > 0.1) entry.shown = 0;

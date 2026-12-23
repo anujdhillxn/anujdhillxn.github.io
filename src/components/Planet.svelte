@@ -2,7 +2,8 @@
     import { onMount } from "svelte";
     import { get } from "svelte/store";
     import { onSchemeChange, readPalette } from "$lib/palette";
-    import { charged, pointer } from "$lib/charged";
+    import { charged } from "$lib/charged";
+    import { pointer } from "$lib/pointer";
     import { cursorCharge } from "$lib/cursorCharge";
     import { Outline } from "$lib/outline";
     import { drawPlanet, FILL } from "$lib/planet";

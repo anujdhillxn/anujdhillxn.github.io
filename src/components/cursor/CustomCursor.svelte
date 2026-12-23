@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { cursorCharge, nextCharge } from '$lib/cursorCharge';
+	import { onHold, onPointerMove, pointer } from '$lib/pointer';
 	import { sendWave } from '$lib/waves';
 	import { get } from 'svelte/store';
 
@@ -9,6 +10,8 @@
 	let isVisible = $state(false);
 	let isOverLink = $state(false);
 	let isPressed = $state(false);
+	/** Left by a finger, which would hide a dot: a black hole instead. */
+	let isHole = $state(false);
 
 	const sign = $derived($cursorCharge === 1 ? '+' : $cursorCharge === -1 ? '−' : '');
 
@@ -34,31 +37,38 @@
 			frame = Math.hypot(dx, dy) > 0.1 ? requestAnimationFrame(follow) : 0;
 		};
 
-		const handleMove = (e: PointerEvent) => {
-			if (e.pointerType !== 'mouse') return;
-			x = e.clientX;
-			y = e.clientY;
+		const handleMove = (target: Element) => {
+			({ x, y } = pointer);
+			isHole = pointer.isTouch;
 			if (!isVisible) {
 				ringX = x;
 				ringY = y;
 				isVisible = true;
 			}
-			isOverLink = !!(e.target as Element).closest?.('a, button, input, textarea');
+			isOverLink = !isHole && !!target.closest?.('a, button, input, textarea');
 			dot.style.transform = `translate(${x}px, ${y}px)`;
 			if (!frame) frame = requestAnimationFrame(follow);
 		};
 
 		const handleDown = () => (isPressed = true);
 		const handleUp = () => (isPressed = false);
-		const handleLeave = () => (isVisible = false);
+		const handleLeave = () => {
+			if (!pointer.isTouch) isVisible = false;
+		};
+
+		const switchCharge = () => {
+			nextCharge();
+			sendWave(pointer.x, pointer.y, get(cursorCharge));
+		};
 
 		const handleContextMenu = (e: MouseEvent) => {
 			e.preventDefault();
-			nextCharge();
-			sendWave(e.clientX, e.clientY, get(cursorCharge));
+			// Some phones ask for this menu as well when a finger is held down, and others never do.
+			if (!pointer.isTouch) switchCharge();
 		};
 
-		window.addEventListener('pointermove', handleMove);
+		const stopFollowing = onPointerMove(handleMove);
+		const stopHolding = onHold(switchCharge);
 		window.addEventListener('pointerdown', handleDown);
 		window.addEventListener('pointerup', handleUp);
 		window.addEventListener('pointercancel', handleUp);
@@ -68,7 +78,8 @@
 		return () => {
 			cancelAnimationFrame(frame);
 			delete document.documentElement.dataset.charge;
-			window.removeEventListener('pointermove', handleMove);
+			stopFollowing();
+			stopHolding();
 			window.removeEventListener('pointerdown', handleDown);
 			window.removeEventListener('pointerup', handleUp);
 			window.removeEventListener('pointercancel', handleUp);
@@ -78,9 +89,9 @@
 	});
 </script>
 
-<div class="cursor" class:visible={isVisible} class:over={isOverLink} class:pressed={isPressed} aria-hidden="true">
+<div class="cursor" class:visible={isVisible} class:over={isOverLink} class:pressed={isPressed && !isHole} class:hole={isHole} aria-hidden="true">
 	<div class="ring" bind:this={ring}><i></i></div>
-	<div class="dot" bind:this={dot}><i>{sign}</i></div>
+	<div class="dot" bind:this={dot}><i>{isHole ? '' : sign}</i></div>
 </div>
 
 <style>
@@ -140,6 +151,22 @@
 		width: 60px;
 		height: 60px;
 		background: color-mix(in srgb, var(--cursor) 14%, transparent);
+	}
+
+	/* Like the two in the background. */
+	.hole .dot i {
+		width: 44px;
+		height: 44px;
+		border: 2px solid var(--cursor);
+		background: light-dark(#fff, #000);
+		transition: border-color 0.3s, box-shadow 0.3s;
+		box-shadow: 0 0 60px 12px color-mix(in srgb, var(--cursor) 35%, transparent);
+	}
+
+	.hole .ring i {
+		width: 60px;
+		height: 60px;
+		border: 1px solid color-mix(in srgb, var(--cursor) 40%, transparent);
 	}
 
 	.pressed .ring i {
