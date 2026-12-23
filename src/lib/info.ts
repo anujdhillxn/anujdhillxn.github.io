@@ -15,7 +15,7 @@ export type ProjectLink = {
 
 export type Project = {
     id: string;
-    skills: string;
+    technologies: string;
     links: ProjectLink[];
     title: string;
     description: string;
@@ -25,7 +25,7 @@ export type Experience = {
     id: string;
     employer: string;
     role: string;
-    skills: string;
+    technologies: string;
     type: string;
     startMonth: string;
     endMonth: string;
@@ -36,7 +36,7 @@ export type Experience = {
 const projects: Project[] = [
     {
         id: "saambha",
-        skills: "Rust,AI Agents,Claude",
+        technologies: "Rust,AI Agents,GTK",
         links: [
             {
                 url: "https://github.com/anujdhillxn/saambha",
@@ -45,28 +45,11 @@ const projects: Project[] = [
         ],
         title: "Saambha",
         description:
-            "Voice assistant for the Linux desktop: speak from a hotkey, your phone or your watch, and an AI agent (Claude Code, or a local model) does it on the desktop and answers aloud. One Rust process with a small animated dot that shows what it's doing; the phone and watch double as an air mouse.",
-    },
-    {
-        id: "ions",
-        skills: "Rust",
-        links: [
-            {
-                url: "https://github.com/anujdhillxn/ions-rs",
-                icon: IconGithub,
-            },
-            {
-                url: "https://www.npmjs.com/package/ions-rs",
-                icon: IconLink,
-            },
-        ],
-        title: "Ions.rs",
-        description:
-            "Charged particles that attract, repel and trail, simulated in Rust and drawn on the GPU: a background for web pages, and my lock screen.",
+            "A tiny AI agent that lives on the Linux desktop as a floating dot. Talk or type to it, and it opens apps, plays music, changes settings and learns new skills. It runs local models or plugs into Claude Code, Codex and Antigravity. Written in Rust, it takes 12 MB and sits idle at 21 MB of memory.",
     },
     {
         id: "lucive",
-        skills: "TypeScript,React Native,Java,Python,Django,PostgreSQL",
+        technologies: "TypeScript,React Native,Java,Python,Django,PostgreSQL",
         links: [
             {
                 url: "https://github.com/anujdhillxn/lucive",
@@ -83,7 +66,7 @@ const projects: Project[] = [
     },
     {
         id: "agnocpeed",
-        skills: "JavaScript,React,Node.js,Electron,Web Scraping",
+        technologies: "JavaScript,React,Node.js,Electron,Web Scraping",
         links: [
             {
                 url: "https://github.com/anujdhillxn/agnocpeed",
@@ -100,7 +83,7 @@ const projects: Project[] = [
     },
     {
         id: "igbot",
-        skills: "JavaScript,TypeScript,Node.js,Express,Web Scraping,MongoDB",
+        technologies: "TypeScript,AI Agents,Playwright,Node.js,Express,MongoDB",
         links: [
             {
                 url: "https://github.com/anujdhillxn/igbot",
@@ -109,7 +92,7 @@ const projects: Project[] = [
         ],
         title: "Instagram Bot",
         description:
-            "Automated bot for instagram for posting, scraping and gathering followers",
+            "Runs Instagram accounts with AI agents that use a real browser. On a schedule, they find posts, edit pictures and reels, and draft captions and comments. No post or comment goes out until I approve it, and the agents learn from what I turn down.",
     },
 ];
 
@@ -118,7 +101,7 @@ const experiences: Experience[] = [
         id: "millennium",
         employer: "Millennium",
         role: "Software Engineer - Enterprise Risk Tech",
-        skills: "Python,Dash,React,FastAPI,AWS,Docker,Kubernetes",
+        technologies: "Python,Dash,React,FastAPI,AWS,Docker,Kubernetes",
         type: "Full-time",
         startMonth: "June 2025",
         endMonth: "Present",
@@ -129,7 +112,7 @@ const experiences: Experience[] = [
         id: "anz",
         employer: "ANZ Bank",
         role: "Fullstack Developer - Front Office Quant Tech",
-        skills: "Java,Spring,Git,React,JavaScript,TypeScript,C++,MS SQL Server",
+        technologies: "Java,Spring,Git,React,JavaScript,TypeScript,C++,MS SQL Server",
         type: "Full-time",
         startMonth: "June 2022",
         endMonth: "June 2025",
@@ -171,13 +154,4 @@ export const info = {
     links,
     projects,
     experiences,
-    allSkills: [
-        ...new Set(
-            [...projects, ...experiences]
-                .map((project) => project.skills)
-                .join(",")
-                .split(",")
-                .map((skill) => skill.trim())
-        ),
-    ],
 };

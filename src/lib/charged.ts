@@ -16,6 +16,8 @@ type Body = {
 const REACH = 300;
 const MAX_OFFSET = 34;
 const MAX_ANGLE = 22;
+/** Degrees of turn into the screen for each pixel an element is pushed. */
+const LEAN = 0.6;
 const STIFFNESS = 0.14;
 const DAMPING = 0.76;
 
@@ -56,7 +58,11 @@ function step() {
         body.angle += body.va;
         if (Math.abs(body.vx) + Math.abs(body.vy) + Math.abs(body.va) > 0.02) moving = true;
 
-        body.el.style.transform = `translate(${body.x.toFixed(2)}px, ${body.y.toFixed(2)}px) rotate(${body.angle.toFixed(2)}deg)`;
+        // Turns to face the way it is pushed.
+        const lean = body.spin
+            ? ` rotateX(${(-body.y * LEAN).toFixed(2)}deg) rotateY(${(body.x * LEAN).toFixed(2)}deg)`
+            : "";
+        body.el.style.transform = `translate(${body.x.toFixed(2)}px, ${body.y.toFixed(2)}px) rotate(${body.angle.toFixed(2)}deg)${lean}`;
         body.el.style.setProperty("--near", near.toFixed(3));
     });
 

@@ -16,6 +16,7 @@
 <style>
 	.charge-wrapper {
 		display: inline-block;
+		transform-style: preserve-3d;
 		--tint: var(--text2);
 	}
 

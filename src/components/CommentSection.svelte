@@ -34,7 +34,7 @@
 </script>
 
 {#if apiCallStatus === LOADED}
-    <div class="comments reveal">
+    <div class="comments">
         <div>
             <h2>Or write anonymously</h2>
             <textarea maxlength="200" rows="2" aria-label="Comment" placeholder="Write comment..." bind:value={content}
@@ -44,7 +44,7 @@
                 <Button onclick={postComment}>Send</Button>
             </ChargeWrapper>
         </div>
-        <ul>
+        <ul class="scrolls">
             {#each commentList as item}
                 <li>
                     <p>{item.content}</p>

@@ -1,14 +1,18 @@
 <script lang="ts">
+    import { onMount } from "svelte";
     import { API_URL, LOADED, LOADING, type Comment } from "$lib/api";
     import AboutSection from "../components/sections/AboutSection.svelte";
     import ContactSection from "../components/sections/ContactSection.svelte";
     import ExperienceSection from "../components/sections/ExperienceSection.svelte";
     import ProjectsSection from "../components/sections/ProjectsSection.svelte";
-    import SkillsSection from "../components/sections/SkillsSection.svelte";
-    import Section from "../components/ui/Section.svelte";
+    import TechnologiesSection from "../components/sections/TechnologiesSection.svelte";
+    import Page from "../components/ui/Page.svelte";
+    import TechnologyPlanets from "../components/TechnologyPlanets.svelte";
+    import { info } from "$lib/info";
+    import { firstStop, sections, stops } from "$lib/space/world";
     import SectionRail from "../components/SectionRail.svelte";
     import ThemeSwitch from "../components/ThemeSwitch.svelte";
-    import FieldLines from "../components/FieldLines.svelte";
+    import Space from "../components/Space.svelte";
     import LandingPageSection from "../components/sections/LandingPageSection.svelte";
     import CustomCursor from "../components/cursor/CustomCursor.svelte";
     import ChargeSwitch from "../components/cursor/ChargeSwitch.svelte";
@@ -16,13 +20,26 @@
 
     let apiCallStatus = $state(LOADING);
     let commentList: Comment[] = $state([]);
-    let currentSection = $state(0);
-    let isNavigating = $state(false);
-    let direction = $state(1);
-    let scrollAccumulator = 0;
-    let scrollTimeout: ReturnType<typeof setTimeout> | null = null;
+    let scroller: HTMLElement;
+    /** Where the camera is on its route: 2.5 is halfway between the third stop and the fourth. */
+    let progress = $state(0);
+    const current = $derived(Math.round(progress));
 
-    const sectionNames = ["Home", "About", "Skills", "Experience", "Projects", "Contact"];
+    /** How far to scroll from one stop to the next, as a part of the screen's height. */
+    const STEP = 0.8;
+    const [jobsAt, projectsAt] = ["Experience", "Projects"].map(firstStop);
+    /** The rail's dot glides through a section as its stops pass. */
+    const railPlaces = stops.map(({ section }, i) => {
+        const first = firstStop(section);
+        const count = stops.filter((each) => each.section === section).length;
+        return sections.indexOf(section) + (i - first) / count;
+    });
+    const railPosition = (at: number) => {
+        const from = Math.floor(at);
+        return railPlaces[from] + ((railPlaces[from + 1] ?? railPlaces[from]) - railPlaces[from]) * (at - from);
+    };
+    /** The words go on the side the black hole isn't. */
+    const side = (stop: number) => -Math.sign(stops[stop].seenAt[0]);
 
     const fetchData = async () => {
         try {
@@ -37,165 +54,37 @@
         }
     };
 
-    const goTo = (index: number) => {
-        if (isNavigating || index === currentSection || !sectionNames[index]) return;
-        isNavigating = true;
-        direction = Math.sign(index - currentSection);
-        currentSection = index;
-        setTimeout(() => { isNavigating = false; }, 600);
+    const stepSize = () => scroller.clientHeight * STEP;
+    const follow = () => (progress = Math.min(stops.length - 1, Math.max(0, scroller.scrollTop / stepSize())));
+    /** Straight to a stop: the camera flies there by itself. */
+    const goTo = (stop: number) => {
+        if (stops[stop]) scroller.scrollTo({ top: stop * stepSize(), behavior: "instant" });
     };
-    const goDown = () => goTo(currentSection + 1);
-    const goUp = () => goTo(currentSection - 1);
+    const goDown = () => goTo(current + 1);
+    const goUp = () => goTo(current - 1);
+    const handleResize = () => scroller.scrollTo({ top: progress * stepSize(), behavior: "instant" });
 
-    /** Whether something under the target can still scroll that way, so it should before the section changes. */
-    const canScroll = (target: EventTarget | null, down: boolean) => {
-        for (let el = target as Element | null; el; el = el.parentElement) {
-            const room = el.scrollHeight - el.clientHeight;
-            if (room <= 1 || !/auto|scroll/.test(getComputedStyle(el).overflowY)) continue;
-            if (down ? el.scrollTop < room - 1 : el.scrollTop > 1) return true;
-        }
-        return false;
-    };
-
-    const handleWheel = (e: WheelEvent) => {
-        if (canScroll(e.target, e.deltaY > 0)) return;
-        e.preventDefault();
-        if (isNavigating) return;
-
-        // Accumulate scroll deltas
-        scrollAccumulator += e.deltaY;
-
-        // Clear existing timeout
-        if (scrollTimeout) {
-            clearTimeout(scrollTimeout);
-        }
-
-        // Set a timeout to reset the accumulator if scrolling stops
-        scrollTimeout = setTimeout(() => {
-            scrollAccumulator = 0;
-        }, 150);
-
-        // Threshold to trigger navigation (touchpad generates small values, mouse wheel generates large values)
-        const threshold = 100;
-
-        if (Math.abs(scrollAccumulator) >= threshold) {
-            if (scrollAccumulator > 0) {
-                goDown();
-            } else {
-                goUp();
-            }
-            scrollAccumulator = 0;
-            if (scrollTimeout) {
-                clearTimeout(scrollTimeout);
-                scrollTimeout = null;
-            }
-        }
-    };
-
-    // The arrow and page keys move between sections, except while typing.
+    // The arrow and page keys move between stops, except while typing.
     const handleKey = (e: KeyboardEvent) => {
         const target = e.target as HTMLElement;
         if (target.closest("input, textarea, [contenteditable]")) return;
+        // Space would scroll the page: here it only presses buttons.
+        if (e.key === " " && !target.closest("button")) e.preventDefault();
         const down = ["ArrowDown", "PageDown"].includes(e.key);
         if (!down && !["ArrowUp", "PageUp"].includes(e.key)) return;
-        const section = document.querySelector(".content section");
         e.preventDefault();
-        if (canScroll(section, down)) {
-            section?.scrollBy({ top: (down ? 1 : -1) * innerHeight * 0.6, behavior: "smooth" });
-        } else if (down) {
-            goDown();
-        } else {
-            goUp();
-        }
+        if (down) goDown();
+        else goUp();
     };
 
-    let touchStartY = 0;
-    let swipeDistance = 0;
-    let isScrolling = false;
-
-    const handleTouchStart = (e: TouchEvent) => {
-        swipeDistance = 0;
-        isScrolling = false;
-        touchStartY = e.touches[0].clientY;
-    };
-
-    const handleTouchMove = (e: TouchEvent) => {
-        if (isNavigating) return;
-        const distance = touchStartY - e.touches[0].clientY;
-        // Once a touch scrolls the section, it does only that.
-        isScrolling ||= canScroll(e.target, distance > 0);
-        if (isScrolling) return;
-        swipeDistance = distance;
-        const maxPreviewDistance = 30; // Max distance to show preview
-
-        // Calculate preview offset (limited to maxPreviewDistance)
-        const previewOffset = Math.max(-maxPreviewDistance, Math.min(maxPreviewDistance, swipeDistance));
-
-        // Calculate opacity change (fade slightly as you swipe)
-        const opacityChange = Math.abs(previewOffset) / maxPreviewDistance * 0.3;
-
-        const content = document.querySelector('.content') as HTMLElement;
-        if (content) {
-            content.style.transform = `translateY(${-previewOffset}px)`;
-            content.style.opacity = `${1 - opacityChange}`;
-            content.style.transition = 'none';
-        }
-    };
-
-    const handleTouchEnd = () => {
-        const content = document.querySelector('.content') as HTMLElement;
-
-        if (isNavigating) {
-            if (content) {
-                content.style.transform = '';
-                content.style.transition = '';
-            }
-            return;
-        }
-
-        const minSwipeDistance = 50; // Minimum distance for a swipe
-
-        if (Math.abs(swipeDistance) > minSwipeDistance) {
-            if (swipeDistance > 0) {
-                // Swiped up - go down
-                goDown();
-            } else {
-                // Swiped down - go up
-                goUp();
-            }
-            swipeDistance = 0;
-        }
-
-        // Reset transform and opacity
-        if (content) {
-            content.style.transform = '';
-            content.style.opacity = '';
-            content.style.transition = 'transform 0.3s ease-out, opacity 0.3s ease-out';
-        }
-    };
-
-    $effect(() => {
+    onMount(() => {
         fetchData();
-
-        const content = document.querySelector('.content');
-        content?.addEventListener('wheel', handleWheel as any, { passive: false });
-        content?.addEventListener('touchstart', handleTouchStart as any, { passive: true });
-        content?.addEventListener('touchmove', handleTouchMove as any, { passive: true });
-        content?.addEventListener('touchend', handleTouchEnd as any, { passive: true });
-
-        return () => {
-            content?.removeEventListener('wheel', handleWheel as any);
-            content?.removeEventListener('touchstart', handleTouchStart as any);
-            content?.removeEventListener('touchmove', handleTouchMove as any);
-            content?.removeEventListener('touchend', handleTouchEnd as any);
-        };
-    })
-
+    });
 </script>
 
 <svelte:head>
     <title>Anuj Dhillon - Software Engineer</title>
-    <meta name="description" content="Full-stack software engineer in Bengaluru, building risk tools and AI agents at Millennium. Projects include Saambha, a voice assistant for the Linux desktop, and Ions.rs." />
+    <meta name="description" content="Full-stack software engineer in Bengaluru, building risk tools and AI agents at Millennium. Projects include Saambha, a tiny AI agent for the Linux desktop." />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://anujdhillxn.in/" />
     <meta property="og:title" content="Anuj Dhillon - Software Engineer" />
@@ -203,48 +92,68 @@
     <meta name="twitter:card" content="summary" />
 </svelte:head>
 
-<svelte:window onkeydown={handleKey} />
+<svelte:window onkeydown={handleKey} onresize={handleResize} />
 
 <CustomCursor />
 <CursorTooltip />
 <ChargeSwitch />
 <ThemeSwitch />
-<SectionRail names={sectionNames} current={currentSection} onselect={goTo} />
-<div class="content">
-    {#key currentSection}
-        {#if currentSection === 0}
-            <Section title="" {direction}>
-                <LandingPageSection onstart={goDown} />
-            </Section>
-        {:else if currentSection === 1}
-            <Section title="About" {direction}>
+<SectionRail
+    names={sections}
+    current={sections.indexOf(stops[current].section)}
+    position={railPosition(progress)}
+    onselect={(i) => goTo(firstStop(sections[i]))}
+/>
+<div class="scroller" bind:this={scroller} onscroll={follow}>
+    <div class="screen">
+        <Space {progress}>
+            <Page stop={0} {current}>
+                <LandingPageSection />
+            </Page>
+            <Page title="About" stop={firstStop("About")} {current}>
                 <AboutSection />
-            </Section>
-        {:else if currentSection === 2}
-            <Section title="Skills" {direction}>
-                <SkillsSection />
-            </Section>
-        {:else if currentSection === 3}
-            <Section title="Experience" {direction}>
-                <ExperienceSection />
-            </Section>
-        {:else if currentSection === 4}
-            <Section title="Projects" {direction}>
-                <ProjectsSection />
-            </Section>
-        {:else if currentSection === 5}
-            <Section title="Contact" {direction}>
+            </Page>
+            <Page title="Technologies" stop={firstStop("Technologies")} until={jobsAt - 1} {current}>
+                <TechnologiesSection />
+            </Page>
+            <TechnologyPlanets />
+            {#each info.experiences as job, i}
+                <Page stop={jobsAt + i} {current}>
+                    <ExperienceSection {job} side={side(jobsAt + i)} />
+                </Page>
+            {/each}
+            {#each info.projects as project, i}
+                {@const stop = projectsAt + i}
+                <Page {stop} {current}>
+                    <ProjectsSection
+                        {project}
+                        side={side(stop)}
+                        place="{i + 1} of {info.projects.length}"
+                    />
+                </Page>
+            {/each}
+            <Page title="Contact" stop={firstStop("Contact")} {current}>
                 <ContactSection {commentList} {apiCallStatus} />
-            </Section>
-        {/if}
-    {/key}
+            </Page>
+        </Space>
+    </div>
+    <div aria-hidden="true" style:height="{(stops.length - 1) * STEP * 100}%"></div>
 </div>
-<FieldLines section={currentSection} />
 
 <style>
-    .content {
+    /* The page scrolls for real, while the screen stays put and shows where the camera has got to. */
+    .scroller {
         height: 100vh;
         height: 100dvh;
+        overflow: hidden auto;
+        overscroll-behavior: none;
+        scrollbar-width: none;
+    }
+
+    .screen {
+        position: sticky;
+        top: 0;
+        height: 100%;
         overflow: hidden;
     }
 </style>

@@ -1,13 +1,13 @@
 <script lang="ts">
     import LetterText from "./LetterText.svelte";
 
-    const { title } = $props<{ title: string }>();
+    const { title, small = false } = $props<{ title: string; small?: boolean }>();
     // Half the word is negative and half positive, so the cursor always moves it.
     const charge = (i: number) => (i < title.length / 2 ? -1 : 1);
 </script>
 
-<h1>
-    <LetterText text={title} {charge} />
+<h1 class:small>
+    <LetterText text={title} {charge} layers={6} />
 </h1>
 
 <style>
@@ -17,5 +17,12 @@
         font-weight: 700;
         letter-spacing: -0.035em;
         line-height: 1;
+        transform-style: preserve-3d;
+        transform: translateZ(50px);
+    }
+
+    .small {
+        font-size: clamp(2.5rem, 5.6vw, 4.75rem);
+        margin-bottom: 1.25rem;
     }
 </style>

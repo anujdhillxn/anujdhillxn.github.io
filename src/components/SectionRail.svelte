@@ -1,12 +1,14 @@
 <script lang="ts">
-    const { names, current, onselect } = $props<{
+    const { names, current, position, onselect } = $props<{
         names: string[];
         current: number;
+        /** Where the dot is, which can be between two sections. */
+        position: number;
         onselect: (index: number) => void;
     }>();
 </script>
 
-<nav aria-label="Sections" style:--at={current}>
+<nav aria-label="Sections" style:--at={position}>
     {#each names as name, i}
         <button aria-current={i === current ? "true" : undefined} aria-label={name} onclick={() => onselect(i)}>
             <span>{name}</span>
@@ -52,7 +54,7 @@
         box-shadow: 0 0 24px 3px color-mix(in srgb, var(--cursor) 60%, transparent);
         transform: translateY(calc(var(--at) * var(--gap)));
         transition:
-            transform 0.8s var(--spring),
+            transform 0.25s var(--ease),
             background-color 0.3s;
     }
 

@@ -1,133 +1,89 @@
 <script lang="ts">
-    import { info } from "$lib/info";
-    import ChargeWrapper from "../cursor/ChargeWrapper.svelte";
+    import type { Project } from "$lib/info";
     import CustomRenderer from "../CustomRenderer.svelte";
     import Card from "../ui/Card.svelte";
     import Emblem from "../ui/Emblem.svelte";
+    import Tags from "../ui/Tags.svelte";
+    import Title from "../ui/Title.svelte";
 
-    let selected = $state(info.projects[0]);
+    const { project, side, place } = $props<{
+        project: Project;
+        /** The side of the page its words are on: -1 is left, 1 is right. */
+        side: number;
+        /** Such as "2 of 5". */
+        place: string;
+    }>();
 
     const linkName = (url: string) => {
         if (url.includes("github.com")) return "GitHub";
-        if (url.includes("npmjs.com")) return "npm";
         if (url.includes("codeforces.com")) return "Codeforces";
         return "Website";
     };
 </script>
 
-<div class="projects">
-    <div class="names" role="group" aria-label="Projects">
-        {#each info.projects as project, i}
-            <div class="reveal" style:--i={2 + i}>
-                <ChargeWrapper charge={i % 2 ? 1 : -1}>
-                    <button
-                        aria-pressed={selected.id === project.id}
-                        onclick={() => (selected = project)}
-                        onpointerenter={(e) => e.pointerType === "mouse" && (selected = project)}
-                    >
-                        {project.title}
-                    </button>
-                </ChargeWrapper>
-            </div>
-        {/each}
-    </div>
-    <div class="reveal" style:--i={4}>
+<div class="project" class:right={side > 0} style:--side={side}>
+    <div class="words">
+        <p class="place">Project {place}</p>
+        <Title title={project.title} small />
         <Card>
-            {#key selected.id}
-                <div class="detail">
-                    <div class="emblem"><Emblem id={selected.id} /></div>
-                    <p>{selected.description}</p>
-                    <ul>
-                        {#each selected.skills.split(",") as skill}
-                            <li>{skill.trim()}</li>
-                        {/each}
-                    </ul>
-                    <div class="links">
-                        {#each selected.links as link}
-                            <a href={link.url} target="_blank" rel="noreferrer">
-                                <CustomRenderer htmlString={link.icon} />
-                                {linkName(link.url)}
-                            </a>
-                        {/each}
-                    </div>
-                </div>
-            {/key}
+            <p>{project.description}</p>
+            <Tags names={project.technologies} />
+            <div class="links">
+                {#each project.links as link}
+                    <a href={link.url} target="_blank" rel="noreferrer">
+                        <CustomRenderer htmlString={link.icon} />
+                        {linkName(link.url)}
+                    </a>
+                {/each}
+            </div>
         </Card>
+    </div>
+    <div class="emblem">
+        <Emblem id={project.id} />
     </div>
 </div>
 
 <style>
-    .projects {
+    .project {
         display: grid;
-        grid-template-columns: 1fr 1.15fr;
-        gap: clamp(1.5rem, 5vw, 4rem);
+        grid-template-columns: 1.1fr 1fr;
+        gap: clamp(1rem, 4vw, 3.5rem);
         align-items: center;
+        transform-style: preserve-3d;
     }
 
-    .names button {
-        padding: 0.5rem 0;
-        border: 0;
-        background: none;
-        font: 600 clamp(1.6rem, 3.3vw, 2.75rem) / 1.15 "Sora", sans-serif;
-        letter-spacing: -0.035em;
-        text-align: left;
-        color: var(--text3);
-        transition:
-            color 0.3s,
-            translate 0.5s var(--ease);
+    .words {
+        transform-style: preserve-3d;
+        transform: rotateY(calc(var(--side) * -12deg));
     }
 
-    .names button[aria-pressed="true"] {
-        color: var(--tint);
-        translate: 18px 0;
-        text-shadow: 0 0 34px color-mix(in srgb, var(--tint) 55%, transparent);
+    .right .words {
+        order: 1;
     }
 
-    .detail {
-        display: flex;
-        flex-direction: column;
-        gap: 1.1rem;
-        min-height: 440px;
-        animation: swap 0.6s var(--ease);
-    }
-
-    @keyframes swap {
-        from {
-            opacity: 0;
-            transform: translateY(16px);
-        }
+    .right {
+        grid-template-columns: 1fr 1.1fr;
     }
 
     .emblem {
-        height: 210px;
+        height: min(520px, 58vh);
+        transform: translateZ(70px);
     }
 
     p {
-        margin: 0;
+        margin: 0 0 1.2rem;
         color: var(--text2);
     }
 
-    ul {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 0.4rem;
-        margin: 0;
-        padding: 0;
-        list-style: none;
-    }
-
-    li {
-        padding: 0.2rem 0.7rem;
-        border: 1px solid var(--line);
-        border-radius: 99px;
-        font-size: 0.8rem;
-        color: var(--text2);
+    .place {
+        margin: 0 0 0.5rem;
+        font-size: 1.1rem;
     }
 
     .links {
         display: flex;
         gap: 1.75rem;
-        margin-top: auto;
+        margin-top: 1.4rem;
     }
 
     .links a {
@@ -152,20 +108,22 @@
     }
 
     @media (max-width: 768px) {
-        .projects {
+        .project,
+        .right {
             grid-template-columns: 1fr;
         }
 
-        .names button {
-            padding: 0.25rem 0;
+        .words {
+            transform: none;
+        }
+
+        .right .words {
+            order: 0;
         }
 
         .emblem {
-            height: 160px;
-        }
-
-        .detail {
-            min-height: 0;
+            order: -1;
+            height: 250px;
         }
     }
 </style>

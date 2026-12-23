@@ -29,20 +29,20 @@
 </script>
 
 <div class="about">
-    <div>
-        <p class="lead reveal" style:--i={2}>I care about good code.</p>
-        <p class="reveal" style:--i={3}>Most of it is knowing what to leave out.</p>
-        <div class="cv reveal" style:--i={4}>
+    <div class="left">
+        <p class="lead">I care about good code.</p>
+        <p>Most of it is knowing what to leave out.</p>
+        <div class="cv">
             <ChargeWrapper charge={-1}>
                 <Button href={info.cvLink} target="_blank">Download CV</Button>
             </ChargeWrapper>
         </div>
     </div>
-    <div>
-        <h2 class="reveal" style:--i={3}>Know me better</h2>
+    <div class="right">
+        <h2>Know me better</h2>
         <ul>
             {#each links as link, i}
-                <li class="reveal" style:--i={4 + i}>
+                <li>
                     <ChargeWrapper charge={i % 2 ? 1 : -1}>
                         <a href={link.url} target="_blank" rel="noreferrer">
                             <strong>{link.label}</strong>
@@ -60,6 +60,18 @@
         display: grid;
         grid-template-columns: 1.15fr 1fr;
         gap: clamp(2rem, 7vw, 6rem);
+        transform-style: preserve-3d;
+    }
+
+    /* Two panes turned towards you, the right one further out. */
+    @media (min-width: 769px) {
+        .left {
+            transform: rotateY(11deg);
+        }
+
+        .right {
+            transform: translateZ(40px) rotateY(-15deg);
+        }
     }
 
     p {

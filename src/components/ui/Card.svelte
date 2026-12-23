@@ -6,19 +6,26 @@
 </script>
 
 <div class="card" use:litEdge>
+    <div class="back" aria-hidden="true"></div>
     {@render children()}
 </div>
 
 <style>
+    /* A slab of dark glass, lit from the side of the nearest black hole. */
     .card {
         position: relative;
         padding: clamp(1.25rem, 2.4vw, 2rem);
-        background: var(--panel);
+        background:
+            radial-gradient(
+                120% 160% at var(--light-x) var(--light-y),
+                color-mix(in srgb, var(--lit) 16%, transparent),
+                transparent
+            ),
+            color-mix(in srgb, var(--background1) 86%, transparent);
         border-radius: 16px;
-        box-shadow: inset 0 0 0 1px var(--line);
+        transform-style: preserve-3d;
     }
 
-    /* The edge lights up in the cursor's colour where the cursor is close. */
     .card::before {
         content: "";
         position: absolute;
@@ -26,19 +33,24 @@
         padding: 1.5px;
         border-radius: inherit;
         pointer-events: none;
-        background: radial-gradient(320px at var(--mx, -999px) var(--my, -999px), var(--cursor), transparent);
+        background:
+            radial-gradient(320px at var(--mx, -999px) var(--my, -999px), var(--cursor), transparent),
+            radial-gradient(
+                120% 160% at var(--light-x) var(--light-y),
+                color-mix(in srgb, var(--lit) 75%, transparent),
+                var(--line) 60%
+            );
         mask:
             linear-gradient(#000 0 0) content-box exclude,
             linear-gradient(#000 0 0);
     }
 
-    .card::after {
-        content: "";
+    .back {
         position: absolute;
         inset: 0;
         border-radius: inherit;
-        pointer-events: none;
-        opacity: 0.09;
-        background: radial-gradient(420px at var(--mx, -999px) var(--my, -999px), var(--cursor), transparent);
+        background: color-mix(in srgb, var(--lit) 12%, var(--background1));
+        box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--lit) 35%, transparent);
+        transform: translateZ(-34px);
     }
 </style>

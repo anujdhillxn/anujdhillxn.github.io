@@ -21,15 +21,25 @@
 
         let clicked: { x: number; y: number; at: number } | null = null;
 
-        const handleDown = (e: PointerEvent) => {
+        /** From the screen to the canvas, which the camera may show larger or smaller than it is. */
+        const toCanvas = (x: number, y: number) => {
             const box = canvas.getBoundingClientRect();
-            const x = e.clientX - box.left;
-            const y = e.clientY - box.top;
-            if (x < 0 || y < 0 || x > box.width || y > box.height) return;
+            return {
+                x: ((x - box.left) / box.width) * canvas.clientWidth,
+                y: ((y - box.top) / box.height) * canvas.clientHeight,
+            };
+        };
+
+        const handleDown = (e: PointerEvent) => {
+            const { x, y } = toCanvas(e.clientX, e.clientY);
+            if (x < 0 || y < 0 || x > canvas.clientWidth || y > canvas.clientHeight) return;
             clicked = { x, y, at: performance.now() };
         };
 
         const draw = (now: number) => {
+            frame = requestAnimationFrame(draw);
+            // Those the camera is away from cost nothing.
+            if (getComputedStyle(canvas).visibility === "hidden") return;
             const ratio = Math.min(devicePixelRatio, 2);
             const { clientWidth: w, clientHeight: h } = canvas;
             if (canvas.width !== Math.round(w * ratio) || canvas.height !== Math.round(h * ratio)) {
@@ -45,15 +55,14 @@
             cursor.charge += (get(cursorCharge) - cursor.charge) * 0.12;
             const poles = [negativePole, positivePole, { ...cursor, charge: -cursor.charge }];
             const tint = (x: number, y: number) =>
-                chargeColor(palette, chargeAt(poles, box.left + x, box.top + y));
+                chargeColor(palette, chargeAt(poles, box.left + (x / w) * box.width, box.top + (y / h) * box.height));
             // With reduced motion the shapes hold still and only their colours follow.
             const touch = {
-                cursor: { x: cursor.x - box.left, y: cursor.y - box.top, charge: still ? 0 : cursor.charge },
+                cursor: { ...toCanvas(cursor.x, cursor.y), charge: still ? 0 : cursor.charge },
                 click: clicked && !still ? { ...clicked, age: (now - clicked.at) / 1000 } : null,
                 tint,
             };
             emblems[id]?.(ctx, w, h, still ? 4 : now / 1000, palette, touch);
-            frame = requestAnimationFrame(draw);
         };
 
         frame = requestAnimationFrame(draw);

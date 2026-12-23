@@ -12,7 +12,7 @@
     };
 </script>
 
-<div class="reveal" style:--i={2}>
+<div>
     <ChargeWrapper charge={-1}>
         <a class="email" href="mailto:{info.email}">{info.email}</a>
     </ChargeWrapper>
@@ -20,7 +20,7 @@
 
 <div class="sites">
     {#each info.links as link, i}
-        <div class="reveal" style:--i={4 + i}>
+        <div>
             <ChargeWrapper charge={i % 2 ? 1 : -1} enableRotation={true}>
                 <a href={link.url} target="_blank" rel="noreferrer" aria-label={siteName(link.url)}>
                     <CustomRenderer htmlString={link.icon} />
@@ -48,7 +48,13 @@
         background-size: 100% 6px;
     }
 
+    .email {
+        display: block;
+        width: fit-content;
+    }
+
     .sites {
+        transform-style: preserve-3d;
         display: flex;
         flex-wrap: wrap;
         gap: 0.9rem;
