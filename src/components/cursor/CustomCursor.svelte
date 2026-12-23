@@ -48,10 +48,7 @@
 			if (!frame) frame = requestAnimationFrame(follow);
 		};
 
-		const handleDown = (e: PointerEvent) => {
-			isPressed = true;
-			if (e.button === 0) sendWave(e.clientX, e.clientY, get(cursorCharge));
-		};
+		const handleDown = () => (isPressed = true);
 		const handleUp = () => (isPressed = false);
 		const handleLeave = () => (isVisible = false);
 

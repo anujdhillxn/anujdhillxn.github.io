@@ -11,6 +11,8 @@ type Body = {
     vx: number;
     vy: number;
     va: number;
+    /** Untouched by the cursor, and where it belongs. */
+    isAtRest: boolean;
 };
 
 const REACH = 300;
@@ -31,7 +33,7 @@ function step() {
     const cursor = get(cursorCharge);
     const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
     // Every box is read before any style is written, so the page is laid out once a frame.
-    const all = [...bodies];
+    const all = [...bodies].filter(({ el }) => el.checkVisibility({ visibilityProperty: true }));
     const boxes = all.map((body) => body.el.getBoundingClientRect());
     const litAll = [...lit];
     const litBoxes = litAll.map((el) => el.getBoundingClientRect());
@@ -45,6 +47,7 @@ function step() {
         const dy = restY - pointer.y;
         const distance = Math.hypot(dx, dy) || 1;
         const near = Math.max(0, 1 - distance / REACH);
+        if (!near && body.isAtRest) return;
         const push = still ? 0 : cursor * body.charge * near;
         // An attracted element stops at the cursor rather than passing it.
         const offset = Math.max(push * MAX_OFFSET, -distance * 0.6);
@@ -57,6 +60,7 @@ function step() {
         body.y += body.vy;
         body.angle += body.va;
         if (Math.abs(body.vx) + Math.abs(body.vy) + Math.abs(body.va) > 0.02) moving = true;
+        body.isAtRest = !near && Math.abs(body.x) + Math.abs(body.y) + Math.abs(body.angle) < 0.05;
 
         // Turns to face the way it is pushed.
         const lean = body.spin
@@ -102,6 +106,7 @@ export function charged(el: HTMLElement, options: { charge: number; spin?: boole
         vx: 0,
         vy: 0,
         va: 0,
+        isAtRest: true,
     };
     bodies.add(body);
     return {

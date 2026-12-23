@@ -34,28 +34,14 @@ const clamp = (value: number) => Math.min(1, Math.max(0, value));
 const near = ({ cursor }: Touch, x: number, y: number, reach: number) =>
     Math.exp(-((Math.hypot(cursor.x - x, cursor.y - y) / reach) ** 2));
 
-/** How strongly a click's shock wave is passing something `distance` away from it. */
-const shock = ({ click }: Touch, distance: number) => {
-    if (!click || click.age > CLICK_SECONDS) return 0;
-    return Math.exp(-(((distance - click.age * 380) / 45) ** 2)) * (1 - click.age / CLICK_SECONDS);
-};
-
-/** Where a point with a charge ends up: pushed by a like cursor, pulled by an opposite one, thrown by a click. */
+/** Where a point with a charge ends up: pushed by a like cursor, pulled by an opposite one. */
 const displace = (touch: Touch, x: number, y: number, charge: number, strength: number): Point => {
-    const { cursor, click } = touch;
+    const { cursor } = touch;
     const dx = x - cursor.x;
     const dy = y - cursor.y;
     const distance = Math.hypot(dx, dy) || 1;
     const push = Math.max(cursor.charge * charge * strength * near(touch, x, y, 130), -distance * 0.8);
-    let toX = x + (dx / distance) * push;
-    let toY = y + (dy / distance) * push;
-    if (click) {
-        const away = Math.hypot(x - click.x, y - click.y) || 1;
-        const kick = shock(touch, away) * 34;
-        toX += ((x - click.x) / away) * kick;
-        toY += ((y - click.y) / away) * kick;
-    }
-    return { x: toX, y: toY };
+    return { x: x + (dx / distance) * push, y: y + (dy / distance) * push };
 };
 
 /** Looks at a model about 1 in radius, turned by some angles and leaning towards the cursor. */
@@ -197,7 +183,7 @@ const saambha: Draw = (ctx, w, h, t, _, touch) => {
 
 /** A day of screen time as a ring of hours, red past the limit: a positive cursor raises the hours near it, a negative one cuts them. */
 const lucive: Draw = (ctx, w, h, t, { positive, negative, text }, touch) => {
-    const { cursor, click } = touch;
+    const { cursor } = touch;
     const model = look(w, h, touch, t * 0.13, 0.62);
     const HOURS = 24;
     const FLOOR = -0.4;
@@ -208,8 +194,7 @@ const lucive: Draw = (ctx, w, h, t, { positive, negative, text }, touch) => {
         const foot = model(Math.sin(turn) * 0.85, 0, Math.cos(turn) * 0.85);
         const day = Math.exp(-((i - 13) ** 2) / 22) * 0.45 + Math.exp(-((i - 21) ** 2) / 7) * 0.75;
         const pull = cursor.charge * near(touch, foot.x, foot.y, 90);
-        const wave = click ? shock(touch, Math.hypot(click.x - foot.x, click.y - foot.y)) * 0.4 : 0;
-        const value = clamp(day + 0.05 * Math.sin(t * 1.4 + i * 1.7) + 0.08 + pull * 0.45 + wave);
+        const value = clamp(day + 0.05 * Math.sin(t * 1.4 + i * 1.7) + 0.08 + pull * 0.45);
         const size = [0.15, Math.min(value, LIMIT), 0.17];
         faces.push(...box(model, [-0.075, FLOOR, 0.76], size, turn, negative));
         if (value <= LIMIT) continue;

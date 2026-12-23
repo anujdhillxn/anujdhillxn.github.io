@@ -23,9 +23,6 @@
         const ctx = canvas.getContext("2d");
         if (!ctx) return;
         const isStill = matchMedia("(prefers-reduced-motion: reduce)").matches;
-        const ratio = Math.min(devicePixelRatio, 2);
-        canvas.width = canvas.height = SIZE * ratio;
-        ctx.scale(ratio, ratio);
         let palette = readPalette();
         let frame = 0;
         let last = 0;
@@ -38,6 +35,10 @@
             const seconds = Math.min((now - last) / 1000, 0.03);
             last = now;
             const box = canvas.getBoundingClientRect();
+            // No more pixels than it takes up on screen, in steps so it isn't resized all the time.
+            const pixels = Math.min(SIZE * 2, Math.ceil((box.width * devicePixelRatio) / 100) * 100);
+            if (canvas.width !== pixels) canvas.width = canvas.height = pixels;
+            ctx.setTransform(pixels / SIZE, 0, 0, pixels / SIZE, 0, 0);
             const toHere = (at: { x: number; y: number }) => {
                 const [x, y] = [at.x - box.left - box.width / 2, at.y - box.top - box.height / 2];
                 return { x, y, distance: Math.hypot(x, y) };

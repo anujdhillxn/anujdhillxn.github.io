@@ -9,9 +9,16 @@ const PLANETS_STOP = firstStop("Technologies");
 const MARGIN = 150;
 
 /** "until" is the last stop a page is at. */
-type Page = { el: HTMLElement; stop: number; until: number; shown: number; glide: Glide };
+type Page = { el: HTMLElement; height: number; stop: number; until: number; shown: number; glide: Glide };
 /** Something round that always faces the camera: a planet, or a moon of it when it has a turn. */
-type Ball = { el: HTMLElement; size: number; planet: Planet; turn?: number };
+type Ball = { el: HTMLElement; width: number; size: number; planet: Planet; turn?: number };
+
+/** Reading sizes while drawing would lay the page out again every frame. */
+const watchSize = (el: HTMLElement, onResize: () => void) => {
+    const observer = new ResizeObserver(onResize);
+    observer.observe(el);
+    return () => observer.disconnect();
+};
 
 const pages = new Set<Page>();
 const balls = new Set<Ball>();
@@ -20,16 +27,28 @@ export const system = { seconds: 0, shown: planets.map(() => 0) };
 
 /** Floats the element in space, in front of the camera's place at that stop. With "until", it stays put on screen up to that stop. */
 export function page(el: HTMLElement, { stop, until = stop }: { stop: number; until?: number }) {
-    const entry = { el, stop, until, shown: 0, glide: new Glide(viewAt(stop, innerWidth / innerHeight)) };
+    const entry = { el, height: el.offsetHeight, stop, until, shown: 0, glide: new Glide(viewAt(stop, innerWidth / innerHeight)) };
     pages.add(entry);
-    return { destroy: () => void pages.delete(entry) };
+    const unwatch = watchSize(el, () => (entry.height = el.offsetHeight));
+    return {
+        destroy() {
+            unwatch();
+            pages.delete(entry);
+        },
+    };
 }
 
 /** Hangs a round element in space. "size" is how wide it is there. */
-export function ball(el: HTMLElement, options: Omit<Ball, "el">) {
-    const entry = { el, ...options };
+export function ball(el: HTMLElement, options: Omit<Ball, "el" | "width">) {
+    const entry = { el, width: el.offsetWidth, ...options };
     balls.add(entry);
-    return { destroy: () => void balls.delete(entry) };
+    const unwatch = watchSize(el, () => (entry.width = el.offsetWidth));
+    return {
+        destroy() {
+            unwatch();
+            balls.delete(entry);
+        },
+    };
 }
 
 const smooth = (from: number, to: number, value: number) => {
@@ -76,7 +95,7 @@ export function arrange(camera: Camera, place: number, seconds: number | null) {
         const view = glide.view;
         const at = add(view.from, view.forward, PAGE_DISTANCE);
         const far = length(subtract(at, camera.position));
-        const fit = Math.min(1, (innerHeight - MARGIN) / el.offsetHeight);
+        const fit = Math.min(1, (innerHeight - MARGIN) / entry.height);
         // Never from behind, where its words would be mirrored.
         const facing = dot(subtract(at, camera.position), view.forward) / far;
         const isAt = Math.abs(nearest - place) < 0.3;
@@ -88,12 +107,12 @@ export function arrange(camera: Camera, place: number, seconds: number | null) {
 
     system.seconds += seconds ?? 0;
     system.shown = system.shown.map((shown, i) => shown + (wanted(PLANETS_STOP + Math.floor(i / ROW)) - shown) * fade);
-    for (const { el, size, planet, turn } of balls) {
+    for (const { el, width, size, planet, turn } of balls) {
         const isMoon = turn !== undefined;
         const at = isMoon ? orbitPoint(planet, turn + (system.seconds / planet.seconds) * Math.PI * 2) : planet.at;
         // Seen from further away on upright phones, the moons are bigger there.
-        const width = size * (isMoon && aspect < 1 ? 1.8 : 1);
-        put(el, at, camera.axes, (width * pixels) / el.offsetWidth, system.shown[planets.indexOf(planet)], 5);
+        const wide = size * (isMoon && aspect < 1 ? 1.8 : 1);
+        put(el, at, camera.axes, (wide * pixels) / width, system.shown[planets.indexOf(planet)], 5);
     }
     return perspective;
 }

@@ -2,7 +2,7 @@ export type Wave = { x: number; y: number; charge: number; start: number };
 
 const LASTS_MS = 1200;
 
-/** Rings spreading over the background: one for each click and change of charge. */
+/** Rings spreading over the background: one for each right-click, which changes the charge. */
 export const waves: Wave[] = [];
 
 export function sendWave(x: number, y: number, charge: number) {

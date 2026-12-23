@@ -19,6 +19,7 @@
         let frame = 0;
         const cursor: Pole = { x: 0, y: 0, charge: get(cursorCharge) };
 
+        const page = canvas.closest("section");
         let clicked: { x: number; y: number; at: number } | null = null;
 
         /** From the screen to the canvas, which the camera may show larger or smaller than it is. */
@@ -39,7 +40,7 @@
         const draw = (now: number) => {
             frame = requestAnimationFrame(draw);
             // Those the camera is away from cost nothing.
-            if (getComputedStyle(canvas).visibility === "hidden") return;
+            if (page?.style.visibility !== "visible") return;
             const ratio = Math.min(devicePixelRatio, 2);
             const { clientWidth: w, clientHeight: h } = canvas;
             if (canvas.width !== Math.round(w * ratio) || canvas.height !== Math.round(h * ratio)) {

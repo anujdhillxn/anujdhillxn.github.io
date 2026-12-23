@@ -97,6 +97,13 @@
 		transform: translateZ(1px);
 	}
 
+	/* Every layer is a surface of its own, which phones struggle with. */
+	@media (max-width: 768px) {
+		.solid i:not(.face):nth-of-type(odd) {
+			display: none;
+		}
+	}
+
 	@keyframes fly-in {
 		from {
 			transform: translate3d(var(--x), var(--y), 1250px) rotate3d(1, 1, 0.4, calc(var(--turn) * 3));

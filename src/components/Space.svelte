@@ -32,10 +32,11 @@
         let lastProgress = progress;
 
         const resize = () => {
-            // As sharp as the screen, so the lines stay crisp.
-            canvas.width = innerWidth * devicePixelRatio;
-            canvas.height = innerHeight * devicePixelRatio;
-            ctx?.setTransform(devicePixelRatio, 0, 0, devicePixelRatio, 0, 0);
+            // As sharp as the screen, up to where the eye stops noticing.
+            const ratio = Math.min(devicePixelRatio, 2);
+            canvas.width = innerWidth * ratio;
+            canvas.height = innerHeight * ratio;
+            ctx?.setTransform(ratio, 0, 0, ratio, 0, 0);
             redraw();
         };
 
@@ -51,6 +52,7 @@
             lean[1] += (1 - (y / innerHeight) * 2 - lean[1]) * ease;
             // Eased, so the lines bend over rather than jump when the charge changes.
             charge += ((isPresent && !isStill ? get(cursorCharge) : 0) - charge) * Math.min(seconds * 8, 1);
+            if (Math.abs(charge) < 0.005) charge = 0;
 
             // Scrolling moves a little at a time; anything more is a jump to another stop.
             if (Math.abs(progress - lastProgress) > 0.45) camera.fly();
@@ -69,7 +71,7 @@
 
             if (ctx) {
                 const ray = { toward: towards(camera, focal, x, y), charge };
-                drawSky(ctx, { camera, focal, ray, palette, now: performance.now(), isStill });
+                drawSky(ctx, { camera, focal, ray, palette, now: performance.now(), isStill, isSparse: innerWidth <= 768 });
             }
             if (!isStill) frame = requestAnimationFrame(draw);
         };

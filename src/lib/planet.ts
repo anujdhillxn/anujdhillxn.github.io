@@ -46,8 +46,8 @@ export function drawPlanet(
     ctx.clearRect(0, 0, size, size);
     ctx.save();
     ctx.beginPath();
-    for (let i = 0; i < 128; i++) {
-        const angle = (i / 128) * TAU;
+    for (let i = 0; i < 72; i++) {
+        const angle = (i / 72) * TAU;
         const reach = radius * outline.at(angle);
         ctx.lineTo(middle + Math.cos(angle) * reach, middle + Math.sin(angle) * reach);
     }
@@ -61,14 +61,14 @@ export function drawPlanet(
         const reach = Math.acos(Math.max(-1, limit));
         // Everything south of the wavy edge; the next band covers what is further south still.
         ctx.beginPath();
-        for (let i = 0; i <= 80; i++) {
-            const longitude = (i / 40 - 1) * reach;
+        for (let i = 0; i <= 48; i++) {
+            const longitude = (i / 24 - 1) * reach;
             const place = longitude - turn;
             const wave = Math.sin(place * 5 + latitude * 9) * 0.028 + Math.sin(place * 11 + latitude * 31) * 0.014;
             const p = at(latitude + wave, longitude);
             if (!i && limit > -1) ctx.lineTo(0, p.y);
             ctx.lineTo(p.x, p.y);
-            if (i === 80 && limit > -1) ctx.lineTo(size, p.y);
+            if (i === 48 && limit > -1) ctx.lineTo(size, p.y);
         }
         if (limit > -1) {
             ctx.lineTo(size, size);

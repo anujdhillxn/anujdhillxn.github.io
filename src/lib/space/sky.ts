@@ -16,7 +16,6 @@ const SPARK_SECONDS = 4.5;
 const SHADES = 24;
 
 type Spot = { x: number; y: number; depth: number };
-type Piece = { spots: Spot[]; shade: number; fade: number };
 
 export type Sky = {
     camera: Camera;
@@ -25,11 +24,13 @@ export type Sky = {
     palette: Palette;
     now: number;
     isStill: boolean;
+    /** Fewer lines, for small screens. */
+    isSparse: boolean;
 };
 
 const faded = (color: string, alpha: number) => color.replaceAll(",", "").replace(")", ` / ${alpha})`);
 
-/** Pushes a spot along with the clicks' waves passing it. */
+/** Pushes a spot along with the waves passing it. */
 const shaken = (spot: Spot, now: number): Spot => {
     let { x, y } = spot;
     for (const wave of waves) {
@@ -44,7 +45,7 @@ const shaken = (spot: Spot, now: number): Spot => {
 
 /** Draws the two black holes and the field between them. */
 export function drawSky(ctx: CanvasRenderingContext2D, sky: Sky) {
-    const { camera, focal, ray, palette, now, isStill } = sky;
+    const { camera, focal, ray, palette, now, isStill, isSparse } = sky;
     const half = innerHeight / 2;
     const see = (point: Vec3): Spot | null => {
         const [x, y, depth] = camera.toView(subtract(point, camera.position));
@@ -69,12 +70,24 @@ export function drawSky(ctx: CanvasRenderingContext2D, sky: Sky) {
         ctx.fillRect(spot.x - reach, spot.y - reach, reach * 2, reach * 2);
     }
 
-    const pieces: Piece[] = [];
+    // Nearer lines are thicker and clearer.
+    const closeness = (depth: number) => Math.min(1.6, 15 / depth);
+    // Pieces that look alike are drawn in one go, as each stroke costs.
+    const strokes = new Map<number, { path: Path2D; shade: number; close: number; fade: number }>();
+    const addPiece = (spots: Spot[], shade: number, fade: number) => {
+        const [close, clear] = [Math.round(closeness(spots[0].depth) * 8), Math.round(fade * 8)];
+        if (!clear) return;
+        const key = (shade * 16 + close) * 16 + clear;
+        let stroke = strokes.get(key);
+        if (!stroke) strokes.set(key, (stroke = { path: new Path2D(), shade, close: close / 8, fade: clear / 8 }));
+        stroke.path.moveTo(spots[0].x, spots[0].y);
+        for (const { x, y } of spots) stroke.path.lineTo(x, y);
+    };
     const sparks: { from: Spot; to: Spot; shade: number; heat: number }[] = [];
     const charges = planets
         .map(({ at, charge }, i) => ({ at, charge, shown: system.shown[i] }))
         .filter(({ shown }) => shown > 0.01);
-    for (const { id, points, openEnd, shown } of fieldLines(camera, ray, charges)) {
+    for (const { id, points, openEnd, shown } of fieldLines(camera, ray, charges, isSparse)) {
         const spots = points.map((point) => {
             const spot = see(point);
             return spot && shaken(spot, now);
@@ -92,7 +105,7 @@ export function drawSky(ctx: CanvasRenderingContext2D, sky: Sky) {
         for (let i = 0; i < points.length - 1; i += PIECE) {
             const run = spots.slice(i, i + PIECE + 1);
             if (run.every((spot) => spot !== null)) {
-                pieces.push({ spots: run as Spot[], shade: shadeAt(i), fade: fadeAt(i) });
+                addPiece(run as Spot[], shadeAt(i), fadeAt(i));
             }
         }
         if (id % SPARK_EVERY || isStill) continue;
@@ -108,17 +121,12 @@ export function drawSky(ctx: CanvasRenderingContext2D, sky: Sky) {
         }
     }
 
-    // Nearer lines are thicker and clearer.
-    const closeness = (depth: number) => Math.min(1.6, 15 / depth);
     ctx.lineJoin = "round";
-    for (const { spots, shade, fade } of pieces) {
-        const close = closeness(spots[0].depth);
+    for (const { path, shade, close, fade } of strokes.values()) {
         ctx.globalAlpha = Math.min(0.6, 0.12 + close * 0.26) * fade;
         ctx.lineWidth = 0.7 + close * 0.6;
         ctx.strokeStyle = shades[shade];
-        ctx.beginPath();
-        for (const { x, y } of spots) ctx.lineTo(x, y);
-        ctx.stroke();
+        ctx.stroke(path);
     }
     ctx.lineCap = "round";
     for (const { from, to, shade, heat } of sparks) {

@@ -1,25 +1,18 @@
 <script lang="ts">
 	import { cursorCharge, type ChargeValue } from '$lib/cursorCharge';
-	import { sendWave } from '$lib/waves';
 
 	const charges: { value: ChargeValue; sign: string; name: string }[] = [
 		{ value: -1, sign: '−', name: 'Negative' },
 		{ value: 0, sign: '0', name: 'Neutral' },
 		{ value: 1, sign: '+', name: 'Positive' },
 	];
-
-	const choose = (e: MouseEvent, value: ChargeValue) => {
-		cursorCharge.set(value);
-		const box = (e.currentTarget as HTMLElement).getBoundingClientRect();
-		sendWave(box.left + box.width / 2, box.top + box.height / 2, value);
-	};
 </script>
 
 <div class="switch" role="group" aria-label="Your charge">
 	<span class="label">Your charge</span>
 	<div class="options" style:--at={$cursorCharge + 1}>
 		{#each charges as { value, sign, name }}
-			<button aria-label={name} aria-pressed={$cursorCharge === value} onclick={(e) => choose(e, value)}>
+			<button aria-label={name} aria-pressed={$cursorCharge === value} onclick={() => cursorCharge.set(value)}>
 				{sign}
 			</button>
 		{/each}
