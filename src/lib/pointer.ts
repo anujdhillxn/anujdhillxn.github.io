@@ -2,7 +2,7 @@
 export const HOLD_MS = 300;
 export const HOLD_SLACK = 10;
 
-/** The cursor: where the mouse is, or where a finger was last held. It stays there once the finger lifts. */
+/** The cursor: where the mouse is, or where a finger last tapped or was held. It stays there once the finger lifts. */
 export const pointer = { x: -9999, y: -9999, isTouch: false };
 
 const moveListeners = new Set<(target: Element) => void>();
@@ -59,12 +59,19 @@ const handleEnd = () => {
     finger = null;
 };
 
+const handleUp = (e: PointerEvent) => {
+    // A tap brings the cursor over, unless it was meant for what is there.
+    const isTap = finger?.id === e.pointerId && !finger.isHolding;
+    if (isTap && !(e.target as Element).closest("a, button")) moveTo(e.clientX, e.clientY, e.target);
+    handleEnd();
+};
+
 function listen() {
     if (isListening) return;
     isListening = true;
     window.addEventListener("pointerdown", handleDown);
     window.addEventListener("pointermove", handleMove);
-    window.addEventListener("pointerup", handleEnd);
+    window.addEventListener("pointerup", handleUp);
     window.addEventListener("pointercancel", handleEnd);
 }
 

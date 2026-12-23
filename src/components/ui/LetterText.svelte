@@ -31,7 +31,7 @@
 					style:--y="{from.y}vh"
 					style:--turn="{from.turn}deg"
 					style:animation-delay="{delay + i * 0.05}s"
-				>{char}{#if layers}<i class="face">{char}</i>{/if}{#each { length: layers }, layer}<i style:--deep={layer + 1}>{char}</i>{/each}</span>
+				>{char}{#if layers}<i class="face">{char}</i>{/if}{#each { length: layers }, layer}<i data-behind style:--deep={layer + 1}>{char}</i>{/each}</span>
 			</ChargeWrapper>
 		{/each}
 	</span>
@@ -60,15 +60,17 @@
 		display: inline-block;
 		--front: color-mix(in oklab, var(--tint) calc(var(--fill, 0%) + var(--near, 0) * 100%), var(--text1));
 		color: var(--front);
-		text-shadow: 0 0 calc(var(--near, 0) * 0.25em) color-mix(in srgb, var(--tint) 40%, transparent);
+		--glow: 0 0 calc(var(--near, 0) * 0.25em) color-mix(in srgb, var(--tint) 40%, transparent);
+		text-shadow: var(--glow);
 		animation: gather 1.1s var(--ease) backwards;
 	}
 
 	/* No fading or blur here: either would flatten the letter. */
 	.solid {
 		position: relative;
-		/* Its face and layers are drawn on their own. */
+		/* Its face and layers are drawn on their own, and fade on their own: anything drawn here would stay. */
 		color: transparent;
+		text-shadow: none;
 		transform-style: preserve-3d;
 		animation: fly-in 1.5s var(--ease) backwards;
 	}
@@ -81,6 +83,10 @@
 		color: color-mix(in oklab, var(--tint) calc(52% - var(--deep) * 4%), #000);
 		text-shadow: none;
 		transform: translateZ(calc(var(--deep) * -0.055em));
+	}
+
+	.solid .face + i {
+		text-shadow: var(--glow);
 	}
 
 	/* The front, lit from above. */

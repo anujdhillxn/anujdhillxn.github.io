@@ -5,14 +5,21 @@
     const { children } = $props<{ children: Snippet }>();
 </script>
 
-<div class="card" use:litEdge>
-    <div class="back" aria-hidden="true"></div>
-    {@render children()}
+<div class="card">
+    <div class="back" data-behind aria-hidden="true"></div>
+    <div class="front" use:litEdge>
+        {@render children()}
+    </div>
 </div>
 
 <style>
     /* A slab of dark glass, lit from the side of the nearest black hole. */
     .card {
+        position: relative;
+        transform-style: preserve-3d;
+    }
+
+    .front {
         position: relative;
         padding: clamp(1.25rem, 2.4vw, 2rem);
         background:
@@ -23,10 +30,9 @@
             ),
             color-mix(in srgb, var(--background1) 86%, transparent);
         border-radius: 16px;
-        transform-style: preserve-3d;
     }
 
-    .card::before {
+    .front::before {
         content: "";
         position: absolute;
         inset: 0;
@@ -48,7 +54,7 @@
     .back {
         position: absolute;
         inset: 0;
-        border-radius: inherit;
+        border-radius: 16px;
         background: color-mix(in srgb, var(--lit) 12%, var(--background1));
         box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--lit) 35%, transparent);
         transform: translateZ(-34px);

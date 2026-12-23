@@ -8,8 +8,8 @@ const PLANETS_STOP = firstStop("Technologies");
 /** Room kept free around a page, for the controls. */
 const MARGIN = 150;
 
-/** "until" is the last stop a page is at. */
-type Page = { el: HTMLElement; height: number; stop: number; until: number; shown: number; glide: Glide };
+/** "panes" are the flat parts a page is made of, and "until" is the last stop it is at. */
+type Page = { el: HTMLElement; panes: HTMLElement[]; height: number; stop: number; until: number; shown: number; glide: Glide };
 /** Something round that always faces the camera: a planet, or a moon of it when it has a turn. */
 type Ball = { el: HTMLElement; width: number; size: number; planet: Planet; turn?: number };
 
@@ -20,6 +20,12 @@ const watchSize = (el: HTMLElement, onResize: () => void) => {
     return () => observer.disconnect();
 };
 
+/** The outermost flat elements: fading anything around them would flatten its depth, and shift what is in it. */
+const panesOf = (el: HTMLElement): HTMLElement[] =>
+    getComputedStyle(el).transformStyle === "preserve-3d"
+        ? [...el.children].flatMap((child) => panesOf(child as HTMLElement))
+        : [el];
+
 const pages = new Set<Page>();
 const balls = new Set<Ball>();
 /** The clock the moons go by, and how much of each planet and its moons shows, from 0 to 1. */
@@ -27,9 +33,12 @@ export const system = { seconds: 0, shown: planets.map(() => 0) };
 
 /** Floats the element in space, in front of the camera's place at that stop. With "until", it stays put on screen up to that stop. */
 export function page(el: HTMLElement, { stop, until = stop }: { stop: number; until?: number }) {
-    const entry = { el, height: el.offsetHeight, stop, until, shown: 0, glide: new Glide(viewAt(stop, innerWidth / innerHeight)) };
+    const entry = { el, panes: panesOf(el), height: el.offsetHeight, stop, until, shown: 0, glide: new Glide(viewAt(stop, innerWidth / innerHeight)) };
     pages.add(entry);
-    const unwatch = watchSize(el, () => (entry.height = el.offsetHeight));
+    const unwatch = watchSize(el, () => {
+        entry.height = el.offsetHeight;
+        entry.panes = panesOf(el);
+    });
     return {
         destroy() {
             unwatch();
@@ -68,7 +77,7 @@ export function arrange(camera: Camera, current: number, seconds: number | null)
     const wanted = (stop: number) => (stop === current ? 1 : 0);
     const fade = seconds === null ? 1 : Math.min(1, seconds * 5);
 
-    const put = (el: HTMLElement, at: Vec3, axes: [Vec3, Vec3, Vec3], scale: number, opacity: number, near = 0.8) => {
+    const put = (el: HTMLElement, at: Vec3, axes: [Vec3, Vec3, Vec3], scale: number, opacity: number, near = 0.8, panes = [el]) => {
         const [x, y, z] = camera.toView(subtract(at, camera.position));
         const shown = opacity * smooth(near, near * 3, z);
         el.style.visibility = shown > 0.01 ? "visible" : "hidden";
@@ -81,8 +90,11 @@ export function arrange(camera: Camera, current: number, seconds: number | null)
         ].map((column) => column.map((part) => (part * scale).toFixed(5)));
         const spot = [x * pixels, -y * pixels, perspective - z * pixels, 1].map((part) => part.toFixed(2));
         el.style.transform = `translate(-50%, -50%) matrix3d(${[...columns.flat(), ...spot].join()})`;
-        // Anything but 1 flattens what's inside, so it's left out when it makes no difference.
-        el.style.opacity = shown > 0.99 ? "" : shown.toFixed(3);
+        for (const pane of panes) {
+            // What is stacked behind goes first, or it would show through the front as that fades.
+            const part = pane.dataset.behind === undefined ? shown : shown ** 6;
+            pane.style.opacity = shown > 0.99 ? "" : part.toFixed(3);
+        }
         return true;
     };
 
@@ -97,7 +109,7 @@ export function arrange(camera: Camera, current: number, seconds: number | null)
         const far = length(subtract(at, camera.position));
         const fit = Math.min(1, (innerHeight - MARGIN) / entry.height);
         entry.shown += (wanted(nearest) - entry.shown) * fade;
-        const isSeen = put(el, at, lookAxes(view.forward, view.roll * 0.85), fit, entry.shown * smooth(70, 35, far));
+        const isSeen = put(el, at, lookAxes(view.forward, view.roll * 0.85), fit, entry.shown * smooth(70, 35, far), 0.8, entry.panes);
         // Once the camera has flown past, what was left of it doesn't flash up again.
         if (!isSeen && entry.shown > 0.1) entry.shown = 0;
     }
