@@ -1,7 +1,6 @@
 <script lang="ts">
     import type { Project } from "$lib/info";
     import CustomRenderer from "../CustomRenderer.svelte";
-    import Card from "../ui/Card.svelte";
     import Emblem from "../ui/Emblem.svelte";
     import Tags from "../ui/Tags.svelte";
     import Title from "../ui/Title.svelte";
@@ -25,18 +24,16 @@
     <div class="words">
         <p class="place">Project {place}</p>
         <Title title={project.title} small />
-        <Card>
-            <p>{project.description}</p>
-            <Tags names={project.technologies} />
-            <div class="links">
-                {#each project.links as link}
-                    <a href={link.url} target="_blank" rel="noreferrer">
-                        <CustomRenderer htmlString={link.icon} />
-                        {linkName(link.url)}
-                    </a>
-                {/each}
-            </div>
-        </Card>
+        <p class="description">{project.description}</p>
+        <Tags names={project.technologies} />
+        <div class="links">
+            {#each project.links as link}
+                <a href={link.url} target="_blank" rel="noreferrer">
+                    <CustomRenderer htmlString={link.icon} />
+                    {linkName(link.url)}
+                </a>
+            {/each}
+        </div>
     </div>
     <div class="emblem">
         <Emblem id={project.id} />
@@ -70,14 +67,17 @@
         transform: translateZ(70px);
     }
 
-    p {
-        margin: 0 0 1.2rem;
+    .description {
+        margin: 0 0 1.4rem;
+        max-width: 54ch;
         color: var(--text2);
     }
 
     .place {
         margin: 0 0 0.5rem;
         font-size: 1.1rem;
+        color: var(--text2);
+        transform: translateZ(50px);
     }
 
     .links {
@@ -114,6 +114,10 @@
         }
 
         .words {
+            transform: none;
+        }
+
+        .place {
             transform: none;
         }
 

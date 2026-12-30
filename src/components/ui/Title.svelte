@@ -13,7 +13,7 @@
 <style>
     h1 {
         margin: 0 0 clamp(1.25rem, 4vh, 2.75rem);
-        font-size: clamp(2.75rem, 7.5vw, 6rem);
+        font-size: clamp(2.25rem, 7.5vw, 6rem);
         font-weight: 700;
         letter-spacing: -0.035em;
         line-height: 1;
@@ -22,7 +22,13 @@
     }
 
     .small {
-        font-size: clamp(2.5rem, 5.6vw, 4.75rem);
+        font-size: clamp(2rem, 5.6vw, 4.75rem);
         margin-bottom: 1.25rem;
+    }
+
+    @media (max-width: 768px) {
+        h1 {
+            transform: none;
+        }
     }
 </style>

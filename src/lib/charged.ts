@@ -25,7 +25,6 @@ const STIFFNESS = 0.14;
 const DAMPING = 0.76;
 
 const bodies = new Set<Body>();
-const lit = new Set<HTMLElement>();
 let frame = 0;
 let listening = false;
 
@@ -35,8 +34,6 @@ function step() {
     // Every box is read before any style is written, so the page is laid out once a frame.
     const all = [...bodies].filter(({ el }) => el.checkVisibility({ visibilityProperty: true }));
     const boxes = all.map((body) => body.el.getBoundingClientRect());
-    const litAll = [...lit];
-    const litBoxes = litAll.map((el) => el.getBoundingClientRect());
     let moving = false;
 
     all.forEach((body, i) => {
@@ -68,11 +65,6 @@ function step() {
             : "";
         body.el.style.transform = `translate(${body.x.toFixed(2)}px, ${body.y.toFixed(2)}px) rotate(${body.angle.toFixed(2)}deg)${lean}`;
         body.el.style.setProperty("--near", near.toFixed(3));
-    });
-
-    litAll.forEach((el, i) => {
-        el.style.setProperty("--mx", `${pointer.x - litBoxes[i].left}px`);
-        el.style.setProperty("--my", `${pointer.y - litBoxes[i].top}px`);
     });
 
     frame = moving ? requestAnimationFrame(step) : 0;
@@ -115,11 +107,4 @@ export function charged(el: HTMLElement, options: { charge: number; spin?: boole
             bodies.delete(body);
         },
     };
-}
-
-/** Keeps the cursor's place over the element in --mx and --my, for its lit edge. */
-export function litEdge(el: HTMLElement) {
-    listen();
-    lit.add(el);
-    return { destroy: () => void lit.delete(el) };
 }
