@@ -22,8 +22,8 @@
     }
 
     .small {
-        font-size: clamp(2rem, 5.6vw, 4.75rem);
-        margin-bottom: 1.25rem;
+        font-size: clamp(1.75rem, 4.5vw, 3.75rem);
+        margin-bottom: 1.1rem;
     }
 
     @media (max-width: 768px) {

@@ -5,12 +5,10 @@
     import Tags from "../ui/Tags.svelte";
     import Title from "../ui/Title.svelte";
 
-    const { project, side, place } = $props<{
+    const { project, side } = $props<{
         project: Project;
         /** The side of the page its words are on: -1 is left, 1 is right. */
         side: number;
-        /** Such as "2 of 5". */
-        place: string;
     }>();
 
     const linkName = (url: string) => {
@@ -22,7 +20,6 @@
 
 <div class="project" class:right={side > 0} style:--side={side}>
     <div class="words">
-        <p class="place">Project {place}</p>
         <Title title={project.title} small />
         <p class="description">{project.description}</p>
         <Tags names={project.technologies} />
@@ -46,6 +43,7 @@
         grid-template-columns: 1.1fr 1fr;
         gap: clamp(1rem, 4vw, 3.5rem);
         align-items: center;
+        padding-top: clamp(4.5rem, 11vh, 7.5rem);
         transform-style: preserve-3d;
     }
 
@@ -63,7 +61,7 @@
     }
 
     .emblem {
-        height: min(520px, 58vh);
+        height: min(460px, 52vh);
         transform: translateZ(70px);
     }
 
@@ -71,13 +69,6 @@
         margin: 0 0 1.4rem;
         max-width: 54ch;
         color: var(--text2);
-    }
-
-    .place {
-        margin: 0 0 0.5rem;
-        font-size: 1.1rem;
-        color: var(--text2);
-        transform: translateZ(50px);
     }
 
     .links {
@@ -111,13 +102,11 @@
         .project,
         .right {
             grid-template-columns: 1fr;
+            gap: 0.75rem;
+            padding-top: 3.75rem;
         }
 
         .words {
-            transform: none;
-        }
-
-        .place {
             transform: none;
         }
 
@@ -127,7 +116,7 @@
 
         .emblem {
             order: -1;
-            height: 250px;
+            height: 190px;
         }
     }
 </style>

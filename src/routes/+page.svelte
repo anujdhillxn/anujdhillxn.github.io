@@ -106,14 +106,13 @@
                 <ExperienceSection {job} side={side(jobsAt + i)} />
             </Page>
         {/each}
+        <Page title="Projects" stop={projectsAt} until={projectsAt + info.projects.length - 1} {current}>
+            <div class="projects-space" aria-hidden="true"></div>
+        </Page>
         {#each info.projects as project, i}
             {@const stop = projectsAt + i}
             <Page {stop} {current}>
-                <ProjectsSection
-                    {project}
-                    side={side(stop)}
-                    place="{i + 1} of {info.projects.length}"
-                />
+                <ProjectsSection {project} side={side(stop)} />
             </Page>
         {/each}
         <Page title="Contact" stop={firstStop("Contact")} {current}>
@@ -144,5 +143,16 @@
     /* Swiping down goes a stop back rather than reloading the page. */
     :global(html, body) {
         overscroll-behavior: none;
+    }
+
+    /* Keeps the shared Projects title pinned at the top, matching Technologies. */
+    .projects-space {
+        height: max(360px, 64vh);
+    }
+
+    @media (max-width: 768px) {
+        .projects-space {
+            height: calc(100dvh - 190px);
+        }
     }
 </style>

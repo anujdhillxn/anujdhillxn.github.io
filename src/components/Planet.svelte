@@ -107,7 +107,7 @@
     /* The planets are further away there. */
     @media (max-width: 768px) {
         h2 {
-            font-size: 5rem;
+            font-size: 4.3rem;
         }
     }
 </style>

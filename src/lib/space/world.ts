@@ -17,7 +17,9 @@ export const PLANET_RADIUS = 1.4;
 const ORBIT_RADIUS = 5;
 /** The planets hang in rows, each row with a stop of its own. */
 export const ROW = 3;
-const ROW_GAP = 13.5;
+const ROW_GAP = 14.5;
+/** Alternating offset across the row so planets stagger in a zig-zag instead of a rigid line. */
+const ROW_STAGGER = 4.2;
 const rows: { at: Vec3; around: number }[] = [
     { at: [-10, 12, 6], around: 12 },
     { at: [2, 12, 20], around: -14 },
@@ -33,7 +35,10 @@ export const planets: Planet[] = [
 ].map((planet, i) => {
     const { at, around } = rows[Math.floor(i / ROW)];
     const along: Vec3 = [Math.cos(radians(around)), 0, -Math.sin(radians(around))];
-    return { ...planet, at: add(at, along, ((i % ROW) - 1) * ROW_GAP) };
+    const across: Vec3 = [Math.sin(radians(around)), 0, Math.cos(radians(around))];
+    const spot = (i % ROW) - 1;
+    const zig = (spot === 0 ? 1 : -1) * ROW_STAGGER;
+    return { ...planet, at: add(add(at, along, spot * ROW_GAP), across, zig) };
 });
 
 /** How strongly the lens magnifies: what is this far away is as tall as half the screen. */
@@ -96,9 +101,9 @@ export function viewAt(index: number, aspect: number): View {
     const up = cross(right, toHole);
     const focal = focalLength(aspect);
     // What is off to a side comes in as well.
-    const [x, y] = isSqueezed ? [-0.03, -0.15] : [seenAt[0] * Math.min(1, aspect / 1.5), seenAt[1]];
+    const [x, y] = isSqueezed ? [-0.04, -0.1] : [seenAt[0] * Math.min(1, aspect / 1.5), seenAt[1]];
     const forward = normalize(add(add(toHole, right, -x / focal), up, -y / focal));
-    return { from: add(near.at, out, isSqueezed ? 40 : distance), forward, roll };
+    return { from: add(near.at, out, isSqueezed ? 44 : distance), forward, roll };
 }
 
 /** Where the camera comes from when the page opens. */

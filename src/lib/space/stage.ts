@@ -120,7 +120,7 @@ export function arrange(camera: Camera, current: number, seconds: number | null)
         const isMoon = turn !== undefined;
         const at = isMoon ? orbitPoint(planet, turn + (system.seconds / planet.seconds) * Math.PI * 2) : planet.at;
         // Seen from further away on upright phones, the moons are bigger there.
-        const wide = size * (isMoon && aspect < 1 ? 1.8 : 1);
+        const wide = size * (isMoon && aspect < 1 ? 1.5 : 1);
         put(el, at, camera.axes, (wide * pixels) / width, system.shown[planets.indexOf(planet)], 5);
     }
     return perspective;
