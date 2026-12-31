@@ -1,7 +1,9 @@
 <script lang="ts">
     import type { Project } from "$lib/info";
+    import { IconCodeforces, IconGithub, IconLink } from "$lib/icons";
     import CustomRenderer from "../CustomRenderer.svelte";
     import Emblem from "../ui/Emblem.svelte";
+    import Points from "../ui/Points.svelte";
     import Tags from "../ui/Tags.svelte";
     import Title from "../ui/Title.svelte";
 
@@ -11,23 +13,25 @@
         side: number;
     }>();
 
-    const linkName = (url: string) => {
-        if (url.includes("github.com")) return "GitHub";
-        if (url.includes("codeforces.com")) return "Codeforces";
-        return "Website";
+    const site = (url: string) => {
+        if (url.includes("github.com")) return { name: "GitHub", icon: IconGithub };
+        if (url.includes("codeforces.com")) return { name: "Codeforces", icon: IconCodeforces };
+        return { name: "Website", icon: IconLink };
     };
 </script>
 
 <div class="project" class:right={side > 0} style:--side={side}>
     <div class="words">
         <Title title={project.title} small />
-        <p class="description">{project.description}</p>
+        <h2>{project.tagline}</h2>
+        <Points points={project.points} />
         <Tags names={project.technologies} />
         <div class="links">
-            {#each project.links as link}
-                <a href={link.url} target="_blank" rel="noreferrer">
-                    <CustomRenderer htmlString={link.icon} />
-                    {linkName(link.url)}
+            {#each project.links as url}
+                {@const { name, icon } = site(url)}
+                <a href={url} target="_blank" rel="noreferrer">
+                    <CustomRenderer htmlString={icon} />
+                    {name}
                 </a>
             {/each}
         </div>
@@ -65,16 +69,17 @@
         transform: translateZ(70px);
     }
 
-    .description {
-        margin: 0 0 1.4rem;
-        max-width: 54ch;
-        color: var(--text2);
+    h2 {
+        margin: 0 0 0.7rem;
+        font-size: clamp(1.1rem, 1.8vw, 1.3rem);
+        font-weight: 500;
+        color: var(--text1);
     }
 
     .links {
         display: flex;
         gap: 1.75rem;
-        margin-top: 1.4rem;
+        margin-top: 0.8rem;
     }
 
     .links a {
@@ -96,6 +101,17 @@
         width: 1.4rem;
         height: 1.4rem;
         fill: currentColor;
+    }
+
+    /* A short laptop window: keeps the title clear of the Projects header. */
+    @media (min-width: 769px) and (max-height: 740px) {
+        .project {
+            padding-top: 7rem;
+        }
+
+        .words {
+            zoom: 0.82;
+        }
     }
 
     @media (max-width: 768px) {

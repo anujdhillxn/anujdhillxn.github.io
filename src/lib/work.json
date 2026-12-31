@@ -1,0 +1,114 @@
+{
+    "experiences": [
+        {
+            "id": "millennium",
+            "employer": "Millennium",
+            "role": "Software Engineer, Enterprise Risk Tech",
+            "from": "June 2025",
+            "to": "Current",
+            "place": "Bengaluru",
+            "linkedin": "https://www.linkedin.com/company/millennium-management/posts/?feedView=all",
+            "technologies": ["Rust", "Python", "Polars", "Dash", "React", "FastAPI", "AWS", "Docker", "Kubernetes"],
+            "points": [
+                "Migrated data access to a **Rust** API with enforced permissions, **Parquet** caching with event-based cache invalidation and richer monitoring, plus a **Python** client that serves **Polars** dataframes.",
+                "Integrated the firm's **AI agent** across **Risk Tech** apps for cross-app **AI agentic workflows** used by risk managers and researchers.",
+                "Engineered a **plug-and-play** **Python**/**Dash** platform for **Risk Tech dashboards** used by senior management and the **OCIO**, letting researchers ship production-grade tools quickly by themselves.",
+                "Built a **Playwright** regression suite with **AI**-generated reports that catch pre-release changes, right down to cache inconsistencies."
+            ]
+        },
+        {
+            "id": "anz",
+            "employer": "ANZ Bank",
+            "fullName": "Australia and New Zealand Banking Group Limited",
+            "role": "Associate Manager Quant Developer, Front Office Tech",
+            "from": "June 2022",
+            "to": "June 2025",
+            "place": "Bengaluru",
+            "linkedin": "https://www.linkedin.com/company/anz/posts/?feedView=all",
+            "technologies": ["Java", "Spring", "Git", "React", "JavaScript", "TypeScript", "C++", "MS SQL Server"],
+            "points": [
+                "Created a **Static Data Viewer (ReactJS, Spring)** that turns XML into an editable, human-readable grid with diffs between versions.",
+                "Built a **Review System (ReactJS, Spring, C++, MS SQL Server)** that blocks any reference-data change until it has been approved.",
+                "Created **live** IR/FX fixing views for traders, with caching, chunked loading and virtualization to handle high volumes of market data.",
+                "Contributed to the **FXO trade booking migration** from Murex MX.2.11 to MX.3, reworking the affected views and service APIs."
+            ]
+        },
+        {
+            "id": "math-materate",
+            "showOn": ["resume"],
+            "employer": "Math Materate",
+            "role": "Full Stack Developer Intern",
+            "from": "May 2021",
+            "to": "August 2021",
+            "place": "Remote",
+            "technologies": ["React"],
+            "points": [
+                "Developed a **Live classes Portal** with integrated **Jitsi** video calls for hosting classes and for resolving doubts raised by students.",
+                "Built the whole frontend in **ReactJS**, handling everything from the layout and CSS styling to state management and REST API calls."
+            ]
+        }
+    ],
+    "projects": [
+        {
+            "id": "saambha",
+            "title": "Saambha",
+            "tagline": "Native AI Agent Platform",
+            "links": ["https://github.com/anujdhillxn/saambha"],
+            "technologies": ["Rust", "AI Agents", "GTK"],
+            "points": [
+                "Built-in **Rust agent harness** with tools, **MCP** and skills, for local **Ollama** models.",
+                "Also plugs into existing **Claude Code**, **Codex** and **Antigravity CLI** subscriptions.",
+                "Native **GTK** chat UI with just 24 MB of idle RAM and a cold launch of only 0.07 s.",
+                "Subtasks, scheduled tasks, live **artifacts**, repo agents and self-improving **skills** in git.",
+                "Runs **headless** on servers, controlled over **SSH** from a desktop, CLI, phone or watch.",
+                "Fully local voice via **whisper.cpp** and **Piper**."
+            ]
+        },
+        {
+            "id": "pc-remote",
+            "showOn": ["resume"],
+            "title": "PC Remote",
+            "tagline": "SSH over Wi-Fi",
+            "links": ["https://github.com/anujdhillxn/pc-remote"],
+            "technologies": ["Rust", "Kotlin", "Android", "Wear OS", "SSH"],
+            "points": [
+                "**Rust** daemon and **Kotlin** Android/**Wear OS** app tunnelling to a Linux desktop over **SSH**.",
+                "**Polkit**-approved pairing, with per-device keys and ports, serving a gyro **air mouse**."
+            ]
+        },
+        {
+            "id": "igbot",
+            "title": "igbot",
+            "tagline": "AI Instagram Agents",
+            "links": ["https://github.com/anujdhillxn/igbot"],
+            "technologies": ["TypeScript", "AI Agents", "Playwright", "Node.js", "Express", "MongoDB"],
+            "points": [
+                "**TypeScript** agents **scraping** Instagram via **Playwright** and real Chrome, moving the mouse, scrolling and typing like a human.",
+                "Human-in-the-loop review (web, **Android**), **FFmpeg** editing, perceptual deduplication and learning from past review decisions."
+            ]
+        },
+        {
+            "id": "lucive",
+            "title": "Lucive",
+            "tagline": "Digital Detox",
+            "links": ["https://github.com/anujdhillxn/lucive", "/lucive"],
+            "technologies": ["TypeScript", "React Native", "Java", "Python", "Django", "PostgreSQL"],
+            "points": [
+                "Android app (**Java**, **React Native**) tracking daily, hourly and per-session screen time.",
+                "Partner-approved **duo** screen-time rules, backed by **Django** and **Google OAuth 2.0**."
+            ]
+        },
+        {
+            "id": "agnocpeed",
+            "showOn": ["site"],
+            "title": "Agnocpeed",
+            "tagline": "Competitive Programming",
+            "links": ["https://github.com/anujdhillxn/agnocpeed", "https://codeforces.com/blog/entry/108609"],
+            "technologies": ["JavaScript", "React", "Node.js", "Electron", "Web Scraping"],
+            "points": [
+                "**Electron** desktop app for competitive programming.",
+                "Read problems, run the sample tests, follow live standings and hear how submissions went, all in one window."
+            ]
+        }
+    ]
+}

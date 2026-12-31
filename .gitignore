@@ -1,7 +1,9 @@
 node_modules
 
-# Generated resume PDF (source of truth is resume/PlushCV.tex)
+# Generated resume (from resume/PlushCV.tex, and src/lib/work.json for the jobs and projects)
 /static/Anuj Dhillon Resume.pdf
+/resume/experience.tex
+/resume/projects.tex
 /resume/*.pdf
 /resume/*.aux
 /resume/*.log

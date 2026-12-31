@@ -1,10 +1,10 @@
 <script lang="ts">
-    const { names } = $props<{ names: string }>();
+    const { names } = $props<{ names: string[] }>();
 </script>
 
 <ul>
-    {#each names.split(",") as name}
-        <li>{name.trim()}</li>
+    {#each names as name}
+        <li>{name}</li>
     {/each}
 </ul>
 

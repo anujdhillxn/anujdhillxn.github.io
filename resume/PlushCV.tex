@@ -63,41 +63,7 @@
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 \section{Experience}
-\runsubsection{Millennium}
-\descript{\\Software Engineer, Enterprise Risk Tech}
-\location{June 2025 – Current | Bengaluru}
-\vspace{\topsep} % Hacky fix for awkward extra vertical space
-\begin{tightemize}
-\sectionsep
-\item Migrated the data-access layer to a \textbf{Rust} API with enforced permissions, \textbf{Parquet} caching with event-based invalidation and richer monitoring, plus a \textbf{Python} client serving \textbf{Polars} dataframes.
-\item Integrated the firm's \textbf{AI agent} across \textbf{Risk Tech} apps for cross-app \textbf{AI agentic workflows} used by risk managers and researchers.
-\item Engineered a \textbf{plug-and-play} \textbf{Python}/\textbf{Dash} platform for \textbf{Risk Tech dashboards} used by senior management and the \textbf{OCIO}, letting researchers ship production-grade tools fast.
-\item Built a \textbf{Playwright} regression suite with \textbf{AI}-generated reports catching pre-release changes down to cache inconsistencies.
-\end{tightemize}
-\sectionsep
-
-\runsubsection{Australia and New Zealand Banking Group Limited}
-\descript{\\Associate Manager Quant Developer, Front Office Tech}
-\location{June 2022 – June 2025 | Bengaluru}
-\begin{tightemize}
-\sectionsep
-\item Created a \textbf{Static Data Viewer (ReactJS, Spring)} that turns XML into an editable, human-readable grid with version diffs.
-\item Created a \textbf{Review System (ReactJS, Spring, C++, MS SQL Server)} that blocks reference-data changes pending approvals.
-\item Created \textbf{live} IR/FX fixing views for traders, optimized for high-volume data via caching, chunk-loading and virtualization.
-\item Contributed to the \textbf{FXO trade booking migration} from Murex MX.2.11 to MX.3, reworking the affected views and service APIs.
-\end{tightemize}
-\sectionsep
-
-\runsubsection{Math Materate}
-\descript{\\Full Stack Developer Intern}
-\location{May 2021 – August 2021 | Remote}
-\begin{tightemize}
-\sectionsep
-\item Developed a \textbf{Live classes Portal} with integrated \textbf{Jitsi} video conferencing for hosting classes and resolving student doubts.
-\item Built the entire frontend in \textbf{ReactJS}, handling everything from layout and CSS styling to state and REST API integration.
-\end{tightemize}
-\sectionsep
-
+\input{experience.tex} % from src/lib/work.json
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %     SKILLS
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -168,35 +134,7 @@
 
 \section{Projects}
 
-\runsubsection{\href{https://github.com/anujdhillxn/saambha}{Saambha - Desktop AI Agent}}
-\vspace{\dimexpr\topsep-2pt\relax} % match Experience timeline-to-bullet gap
-\begin{tightemize}
-\item Native \textbf{Rust} harness (12 MB binary, 21 MB idle RAM, 0\% CPU, 0.07 s launch) with on-demand voice (\textbf{whisper.cpp}, \textbf{Piper}).
-\item Built-in \textbf{Ollama} agent with \textbf{Claude Code}, \textbf{Codex} and \textbf{Antigravity CLI} support.
-\item Background subtasks, sandboxed repo agents, live \textbf{artifacts} (\href{https://github.com/anujdhillxn/json-blocks}{\textbf{json-blocks}}) and self-improving git-backed \textbf{skills}.
-\end{tightemize}
-\sectionsep
-\runsubsection{\href{https://github.com/anujdhillxn/pc-remote}{pc-remote - LAN Desktop Remote}}
-\vspace{\dimexpr\topsep-2pt\relax} % match Experience timeline-to-bullet gap
-\begin{tightemize}
-\item Headless \textbf{Rust} TLS daemon and \textbf{Kotlin} Android/\textbf{Wear OS} apps driving a WebSocket \textbf{uinput} gyroscope air mouse.
-\item Desktop-prompted TLS pairing and a generic localhost HTTP/WebSocket proxy keeping local services off the LAN.
-\end{tightemize}
-\sectionsep
-\runsubsection{\href{https://github.com/anujdhillxn/igbot}{igbot - AI Instagram Agents}}
-\vspace{\dimexpr\topsep-2pt\relax} % match Experience timeline-to-bullet gap
-\begin{tightemize}
-\item \textbf{TypeScript}/\textbf{Playwright} (\textbf{Express}, \textbf{MongoDB}) agents curating posts, editing media (\textbf{Sharp}/\textbf{FFmpeg}) and commenting.
-\item Human-in-the-loop review queue with perceptual deduplication and feedback learning from approvals and rejections.
-\end{tightemize}
-\sectionsep
-\runsubsection{\href{https://github.com/anujdhillxn/lucive}{Lucive - Digital Detox}}
-\vspace{\dimexpr\topsep-2pt\relax} % match Experience timeline-to-bullet gap
-\begin{tightemize}
-\item Android app (\textbf{Java}, \textbf{React Native}) tracking daily, hourly and session screen time.
-\item Partner-approved \textbf{duo} screen-time rules backed by \textbf{Django} and \textbf{Google OAuth 2.0}.
-\end{tightemize}
-\sectionsep
+\input{projects.tex} % from src/lib/work.json
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %     COURSEWORK

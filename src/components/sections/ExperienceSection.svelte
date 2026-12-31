@@ -1,6 +1,7 @@
 <script lang="ts">
     import type { Experience } from "$lib/info";
     import { IconLinkedin } from "$lib/icons";
+    import Points from "../ui/Points.svelte";
     import Tags from "../ui/Tags.svelte";
     import Title from "../ui/Title.svelte";
 
@@ -12,14 +13,14 @@
 </script>
 
 <div class="job" class:right={side > 0} style:--side={side}>
-    <p class="dates">{job.startMonth} – {job.endMonth}</p>
-    <Title title={job.employer} />
+    <p class="dates">{job.from} – {job.to}</p>
+    <Title title={job.employer} small />
     <h2>{job.role}</h2>
-    <p class="description">{job.description}</p>
+    <Points points={job.points} />
     <div class="bottom">
         <Tags names={job.technologies} />
-        {#if job.linkedinUrl}
-            <a href={job.linkedinUrl} target="_blank" rel="noreferrer" aria-label="{job.employer} on LinkedIn">
+        {#if job.linkedin}
+            <a href={job.linkedin} target="_blank" rel="noreferrer" aria-label="{job.employer} on LinkedIn">
                 {@html IconLinkedin}
             </a>
         {/if}
@@ -49,12 +50,6 @@
         font-size: clamp(1.1rem, 1.8vw, 1.3rem);
         font-weight: 500;
         color: var(--text1);
-    }
-
-    .description {
-        margin: 0 0 1.5rem;
-        max-width: 54ch;
-        color: var(--text2);
     }
 
     .bottom {
