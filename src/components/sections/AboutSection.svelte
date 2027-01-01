@@ -70,7 +70,9 @@
         }
 
         .right {
-            transform: translateZ(40px) rotateY(-15deg);
+            /* Turned about its outer edge, which would otherwise come forward and under the rail. */
+            transform-origin: right;
+            transform: rotateY(-15deg);
         }
     }
 

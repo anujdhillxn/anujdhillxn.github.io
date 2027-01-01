@@ -25,13 +25,17 @@
         color: var(--text2);
     }
 
+    li::marker {
+        color: var(--text3);
+    }
+
     li + li {
         margin-top: 0.25rem;
     }
 
     strong {
         font-weight: 500;
-        color: var(--text1);
+        color: color-mix(in srgb, var(--text1) 60%, var(--text2));
     }
 
     @media (max-width: 768px) {

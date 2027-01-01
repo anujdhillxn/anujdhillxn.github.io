@@ -56,8 +56,10 @@
         transform: rotateY(calc(var(--side) * -12deg));
     }
 
+    /* Turned about its outer edge, which would otherwise come forward and under the rail. */
     .right .words {
         order: 1;
+        transform-origin: right;
     }
 
     .right {
@@ -88,19 +90,19 @@
         gap: 0.6rem;
         padding: 0.4rem 0;
         font-weight: 500;
-        color: var(--text1);
+        color: var(--text2);
         text-decoration: none;
         transition: color 0.3s;
     }
 
     .links a:hover {
-        color: var(--cursor);
+        color: var(--lit);
     }
 
     .links :global(svg) {
         width: 1.4rem;
         height: 1.4rem;
-        fill: currentColor;
+        fill: var(--lit);
     }
 
     /* A short laptop window: keeps the title clear of the Projects header. */

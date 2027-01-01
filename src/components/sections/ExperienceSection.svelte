@@ -41,7 +41,7 @@
     .dates {
         margin: 0 0 0.6rem;
         font-size: clamp(1.05rem, 2vw, 1.4rem);
-        color: var(--text2);
+        color: var(--text3);
         transform: translateZ(50px);
     }
 

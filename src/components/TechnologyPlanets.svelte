@@ -54,6 +54,6 @@
         font-weight: 500;
         line-height: 1.1;
         white-space: nowrap;
-        color: var(--text1);
+        color: var(--text2);
     }
 </style>

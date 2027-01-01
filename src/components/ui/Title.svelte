@@ -19,11 +19,15 @@
         line-height: 1;
         transform-style: preserve-3d;
         transform: translateZ(50px);
+        /* A section's name is only a label: what's in it stands out. */
+        --ink: light-dark(hsl(0, 0%, 64%), hsl(0, 0%, 56%));
     }
 
     .small {
         font-size: clamp(1.75rem, 4.5vw, 3.75rem);
         margin-bottom: 1.1rem;
+        /* In the light of the black hole it's near. */
+        --ink: var(--lit);
     }
 
     @media (max-width: 768px) {

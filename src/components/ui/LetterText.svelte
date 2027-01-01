@@ -58,7 +58,7 @@
 
 	.letter {
 		display: inline-block;
-		--front: color-mix(in oklab, var(--tint) calc(var(--fill, 0%) + var(--near, 0) * 100%), var(--text1));
+		--front: color-mix(in oklab, var(--tint) calc(var(--fill, 0%) + var(--near, 0) * 100%), var(--ink, var(--text1)));
 		color: var(--front);
 		--glow: 0 0 calc(var(--near, 0) * 0.25em) color-mix(in srgb, var(--tint) 40%, transparent);
 		text-shadow: var(--glow);

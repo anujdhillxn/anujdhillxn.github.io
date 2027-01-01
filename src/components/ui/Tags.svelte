@@ -23,6 +23,6 @@
         border: 1px solid var(--line);
         border-radius: 99px;
         font-size: 0.8rem;
-        color: var(--text2);
+        color: var(--text3);
     }
 </style>
